@@ -1,0 +1,63 @@
+name: Deploy to GitHub Pages
+
+# GATED. Deployment must be opted into by an authorized user via the
+# Actions tab (workflow_dispatch). Automatic deployment on push to `main`
+# is intentionally disabled until the destination repository and base
+# path are confirmed — see docs/deployment.md. To enable automatic
+# deployment, uncomment the `push` block below AND verify that
+# `src/site.config.ts` `deployment.base` is set correctly for the target
+# repository (root for abhayhk2001.github.io, or "/<repo>/" for a
+# project repository).
+on:
+  workflow_dispatch:
+  # push:
+  #   branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

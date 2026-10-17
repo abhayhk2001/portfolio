@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# No secrets required; the build never performs network access and
+# never reads credentials.
+permissions: {}
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Type and content check
+        run: npm run check
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Fixture-driven integration builds
+        run: npm run test:integration
+
+      - name: Production build (no network, no secrets)
+        run: npm run build

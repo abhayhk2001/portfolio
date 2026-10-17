@@ -23,3 +23,6 @@ npm-debug.log*
 # Test artifacts
 playwright-report/
 test-results/
+
+# E2E preparation backup
+.e2e-content-backup/
