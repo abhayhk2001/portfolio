@@ -2,11 +2,14 @@
 /**
  * GitHub contribution calendar section.
  *
- * Skeleton mode: a decorative, monochrome calendar shape (no green
- * activity, no fake data). Content mode: honest absence until the
- * disabled GitHub adapter produces a validated snapshot — see
- * scripts/sync-github.ts and src/lib/github/.
+ * Skeleton mode: decorative, monochrome calendar shape (no green activity,
+ * no fake data). Content mode with github.enabled: renders the validated,
+ * sanitized snapshot from src/data/github-snapshot.json; without one it
+ * shows an honest absence note. Disabled (the default): absence note.
  */
+import { buildCalendarWeeks, buildMonthLabels } from '../lib/github/calendar';
+import { loadSnapshot } from '../lib/github/snapshot-store';
+import { resolveGitHubEnabled, siteConfig } from '../site.config';
 import type { PresentationMode } from '../site.config';
 
 interface Props {
@@ -14,22 +17,137 @@ interface Props {
 }
 
 const { mode } = Astro.props;
+const githubEnabled = resolveGitHubEnabled();
+const snapshot = mode === 'content' && githubEnabled ? loadSnapshot() : undefined;
+const contributions = snapshot?.contributions;
+const weeks = contributions !== undefined ? buildCalendarWeeks(contributions.days) : [];
+const monthLabels = buildMonthLabels(weeks);
+const levelCounts = [0, 0, 0, 0, 0];
+for (const day of contributions?.days ?? []) {
+  const slot = levelCounts[day.level];
+  if (slot !== undefined) levelCounts[day.level] = slot + 1;
+}
+const ariaLabel =
+  contributions !== undefined
+    ? `GitHub contribution graph, ${contributions.total} contributions from ${contributions.period.from} to ${contributions.period.to}`
+    : 'GitHub contribution graph';
 ---
 <section class="overview-section" aria-labelledby="contributions-heading">
   <div class="section-head">
     <h2 id="contributions-heading">GitHub contributions</h2>
   </div>
   {
-    mode === 'content' ? (
-      <p class="empty-note">
-        GitHub contribution data is not available. The build-time GitHub adapter is disabled by
-        default; enable it and run <code>npm run github:sync</code> to publish a validated,
-        sanitized snapshot (see <code>docs/content-authoring.md</code>).
-      </p>
-    ) : (
+    mode === 'skeleton' ? (
       <>
         <p class="placeholder-note">Content will be added here — a contribution calendar appears when GitHub data is enabled.</p>
         <div class="calendar-placeholder" aria-hidden="true"></div>
       </>
-    )}
+    ) : !githubEnabled ? (
+      <p class="empty-note">
+        GitHub contribution data is disabled. Set <code>github.enabled: true</code> in
+        <code> src/site.config.ts</code> and run <code>npm run github:sync</code> to publish a
+        validated, sanitized snapshot.
+      </p>
+    ) : contributions === undefined ? (
+      <p class="empty-note">
+        No valid GitHub snapshot is available. Run <code>npm run github:sync</code> to fetch and
+        sanitize public activity data (see <code>docs/content-authoring.md</code>).
+      </p>
+    ) : (
+      <div class="calendar" data-calendar>
+        <p class="calendar__range">
+          GitHub contributions, {contributions.period.from}–{contributions.period.to} ·{' '}
+          <strong>{contributions.total}</strong> total
+        </p>
+        <div class="calendar__scroll">
+          <div class="calendar__grid-frame">
+            <div class="calendar__months" aria-hidden="true">
+              {monthLabels.map((label) => (
+                <span style={`grid-column-start: ${label.column + 1}`}>{label.label}</span>
+              ))}
+            </div>
+            <div class="calendar__grid" role="img" aria-label={ariaLabel}>
+              {weeks.flat().map((cell) =>
+                cell === null ? (
+                  <span class="calendar__day calendar__day--empty" aria-hidden="true"></span>
+                ) : (
+                  <span
+                    class={`calendar__day calendar__day--level-${cell.level}`}
+                    data-date={cell.date}
+                    data-count={cell.count}
+                    aria-hidden="true"
+                  ></span>
+                ),
+              )}
+            </div>
+          </div>
+        </div>
+        <p class="calendar__legend">
+          <span>Less</span>
+          {levelCounts.map((_, level) => (
+            <span
+              class={`calendar__day calendar__day--level-${level}`}
+              aria-hidden="true"
+            ></span>
+          ))}
+          <span>More</span>
+        </p>
+        <form class="calendar__inspect" data-calendar-inspect>
+          <label for="calendar-date">Inspect a date:</label>
+          <input
+            type="date"
+            id="calendar-date"
+            min={contributions.period.from}
+            max={contributions.period.to}
+          />
+          <output for="calendar-date" aria-live="polite" data-calendar-output></output>
+        </form>
+        <details class="calendar__table">
+          <summary>Daily data table (text alternative)</summary>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Contributions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {contributions.days
+                .filter((day) => day.count > 0)
+                .map((day) => (
+                  <tr>
+                    <td>{day.date}</td>
+                    <td>{day.count}</td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </details>
+        <p class="calendar__note">
+          Public activity for {siteConfig.github.username} only; private and proprietary work is
+          not included. Snapshot fetched {contributions.fetchedAt.slice(0, 10)}.
+        </p>
+      </div>
+    )
+  }
 </section>
+
+{
+  snapshot !== undefined && (
+    <script>
+      const inspect = document.querySelector<HTMLElement>('[data-calendar-inspect]');
+      if (inspect !== null) {
+        const input = inspect.querySelector<HTMLInputElement>('input[type="date"]');
+        const output = inspect.querySelector<HTMLElement>('[data-calendar-output]');
+        if (input !== null && output !== null) {
+          input.addEventListener('change', () => {
+            const day = document.querySelector<HTMLElement>(`[data-date="${input.value}"]`);
+            const count = day?.dataset.count;
+            output.textContent =
+              count === undefined ? 'No recorded activity for this date.' : `${count} contributions`;
+          });
+        }
+      }
+    </script>
+  )
+}

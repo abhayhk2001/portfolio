@@ -88,3 +88,11 @@ export function resolveOutDir(env: { ASTRO_OUT_DIR?: string } = process.env): st
   if (override !== undefined) return override;
   return 'dist';
 }
+
+/** Resolve the effective GitHub toggle. `SITE_GITHUB_ENABLED` is a test-only override. */
+export function resolveGitHubEnabled(env: { SITE_GITHUB_ENABLED?: string } = process.env): boolean {
+  const override = env.SITE_GITHUB_ENABLED;
+  if (override === 'true') return true;
+  if (override === 'false') return false;
+  return siteConfig.github.enabled;
+}

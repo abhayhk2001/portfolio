@@ -4,13 +4,15 @@ import Skeleton from './Skeleton.astro';
 import { siteUrl } from '../lib/url';
 import type { PresentationMode } from '../site.config';
 import type { ProjectView } from '../lib/content/views';
+import type { RepoMetrics } from '../lib/github/repo-join';
 
 interface Props {
   mode: PresentationMode;
   projects: ProjectView[];
+  metrics?: Map<string, RepoMetrics> | undefined;
 }
 
-const { mode, projects } = Astro.props;
+const { mode, projects, metrics } = Astro.props;
 const base = import.meta.env.BASE_URL;
 ---
 <section class="overview-section" aria-labelledby="pinned-heading">
@@ -28,7 +30,7 @@ const base = import.meta.env.BASE_URL;
         <ul class="project-grid" aria-label="Pinned projects">
           {projects.map((project) => (
             <li>
-              <ProjectCard project={project} />
+              <ProjectCard project={project} metrics={metrics?.get(project.slug)} />
             </li>
           ))}
         </ul>

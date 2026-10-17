@@ -29,7 +29,7 @@ const PageHeading = mode === 'skeleton' ? 'h1' : 'h2';
   <Sidebar slot="sidebar" mode={mode} profile={bundle.profile} cvUrl={cvUrl} />
   <PageHeading class="page-title">Overview</PageHeading>
   <ReadmePanel mode={mode} profile={bundle.profile} />
-  <PinnedWork mode={mode} projects={bundle.featured} />
+  <PinnedWork mode={mode} projects={bundle.featured} metrics={bundle.repoMetrics} />
   <ResearchList mode={mode} entries={bundle.research} limit={2} />
   <ContributionCalendar mode={mode} />
   <ExperienceTimeline mode={mode} entries={bundle.experience} limit={3} />

@@ -34,7 +34,7 @@ const PageHeading = mode === 'skeleton' ? 'h1' : 'h2';
           <ul class="project-grid" aria-label="All projects">
             {bundle.projects.map((project) => (
               <li>
-                <ProjectCard project={project} />
+                <ProjectCard project={project} metrics={bundle.repoMetrics.get(project.slug)} />
               </li>
             ))}
           </ul>

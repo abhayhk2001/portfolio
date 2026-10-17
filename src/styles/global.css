@@ -561,6 +561,174 @@ select {
   background-size: 22px 22px, 14px 14px;
 }
 
+/* Contribution calendar (content mode, from the sanitized snapshot) ---------------- */
+
+.calendar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 16px;
+  max-width: 100%;
+}
+
+.calendar__range {
+  color: var(--color-text);
+  font-size: 13px;
+}
+
+.calendar__scroll {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.calendar__grid-frame {
+  width: max-content;
+}
+
+.calendar__months {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 14px;
+  gap: 3px;
+  margin-bottom: 4px;
+  font-size: 11px;
+  color: var(--color-muted);
+  white-space: nowrap;
+  min-height: 15px;
+}
+
+.calendar__grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 11px;
+  grid-template-rows: repeat(7, 11px);
+  gap: 3px;
+}
+
+.calendar__day {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  background: var(--color-contribution-0);
+  outline: 1px solid rgba(240, 246, 252, 0.06);
+  outline-offset: -1px;
+}
+
+.calendar__day--empty {
+  background: transparent;
+  outline: none;
+}
+
+.calendar__day--level-0 {
+  background: var(--color-contribution-0);
+}
+
+.calendar__day--level-1 {
+  background: var(--color-contribution-1);
+}
+
+.calendar__day--level-2 {
+  background: var(--color-contribution-2);
+}
+
+.calendar__day--level-3 {
+  background: var(--color-contribution-3);
+}
+
+.calendar__day--level-4 {
+  background: var(--color-contribution-4);
+}
+
+.calendar__legend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+.calendar__inspect {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+
+.calendar__inspect input[type="date"] {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 4px 8px;
+  color: var(--color-text);
+}
+
+.calendar__inspect output {
+  color: var(--color-muted);
+}
+
+.calendar__table summary {
+  cursor: pointer;
+  color: var(--color-link);
+  font-size: 13px;
+}
+
+.calendar__table table {
+  margin-top: 8px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.calendar__table th,
+.calendar__table td {
+  border: 1px solid var(--color-border);
+  padding: 4px 10px;
+  text-align: left;
+}
+
+.calendar__table th {
+  color: var(--color-text-strong);
+  background: var(--color-panel);
+}
+
+.calendar__note {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+/* Repository metrics (content mode, only from verified snapshot data) --------------- */
+
+.project-card__metrics {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.metric {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.metric__lang-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-border);
+}
+
+.metric--archived {
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 0 8px;
+}
+
 /* Project cards ---------------------------------------------------------------- */
 
 .project-grid {

@@ -10,7 +10,9 @@
  * depth on top of `npm run content:validate`) and violations fail the build.
  */
 import { getCollection } from 'astro:content';
-import { resolvePresentationMode } from '../../site.config';
+import { resolveGitHubEnabled, resolvePresentationMode, siteConfig } from '../../site.config';
+import { loadSnapshot } from '../github/snapshot-store';
+import { findRepoMetrics, type RepoMetrics } from '../github/repo-join';
 import { checkFeaturedRules, checkProjectReferences, checkPublishReadiness } from './rules';
 import {
   selectFeatured,
@@ -43,6 +45,8 @@ export interface ContentBundle {
   featured: ProjectView[];
   research: ResearchView[];
   experience: ExperienceView[];
+  /** Verified repository metadata from the sanitized snapshot, keyed by project slug. */
+  repoMetrics: Map<string, RepoMetrics>;
 }
 
 function assertCrossRecordInvariants(projects: ProjectView[], research: ResearchView[]): void {
@@ -63,6 +67,7 @@ export async function loadContentBundle(): Promise<ContentBundle> {
     featured: [],
     research: [],
     experience: [],
+    repoMetrics: new Map(),
   };
   if (resolvePresentationMode() !== 'content') return empty;
 
@@ -85,6 +90,18 @@ export async function loadContentBundle(): Promise<ContentBundle> {
   );
 
   assertCrossRecordInvariants(projects, research);
+
+  // Verified GitHub metadata join (disabled adapter yields no snapshot).
+  const rawSnapshot = resolveGitHubEnabled() ? loadSnapshot() : undefined;
+  const snapshot =
+    rawSnapshot !== undefined && rawSnapshot.username === siteConfig.github.username
+      ? rawSnapshot
+      : undefined;
+  const repoMetrics = new Map<string, RepoMetrics>();
+  for (const project of projects) {
+    const metrics = findRepoMetrics(project.repository, snapshot);
+    if (metrics !== undefined) repoMetrics.set(project.slug, metrics);
+  }
 
   const profileEntry = profileEntries[0];
   const profile: ProfileRecord | undefined =
@@ -111,5 +128,6 @@ export async function loadContentBundle(): Promise<ContentBundle> {
     featured: selectFeatured(projects),
     research,
     experience,
+    repoMetrics,
   };
 }

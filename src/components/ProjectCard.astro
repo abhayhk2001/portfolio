@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import Icon from './icons/Icon.astro';
+import type { RepoMetrics } from '../lib/github/repo-join';
 import {
   CATEGORY_LABELS,
   LIFECYCLE_LABELS,
@@ -10,9 +11,10 @@ import {
 
 interface Props {
   project: ProjectView;
+  metrics?: RepoMetrics | undefined;
 }
 
-const { project } = Astro.props;
+const { project, metrics } = Astro.props;
 const titleLink = primaryLink(project);
 const searchIndex = [project.title, project.summary, ...project.technologies].join(' ');
 ---
@@ -71,4 +73,28 @@ const searchIndex = [project.title, project.summary, ...project.technologies].jo
       </ul>
     )}
   </div>
+  {
+    metrics !== undefined && (
+      <div class="project-card__metrics">
+        <a href={metrics.htmlUrl} rel="external">
+          {metrics.fullName}
+        </a>
+        {metrics.language !== null && (
+          <span class="metric">
+            <span class="metric__lang-dot" aria-hidden="true"></span>
+            {metrics.language}
+          </span>
+        )}
+        <span class="metric">
+          <Icon name="star" size={14} />
+          {metrics.stars}
+        </span>
+        <span class="metric">
+          <Icon name="repo-forked" size={14} />
+          {metrics.forks}
+        </span>
+        {metrics.archived && <span class="metric metric--archived">Archived</span>}
+      </div>
+    )
+  }
 </article>
