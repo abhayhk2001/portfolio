@@ -1,0 +1,15 @@
+# Skeleton-mode placeholder record.
+#
+# In skeleton mode the content collections are sourced from the
+# src/content-skeleton directories so authored files (and every asset they
+# reference) never enter the build graph. This record satisfies the profile
+# schema for the loader, but is NEVER rendered: skeleton mode draws
+# decorative placeholders, and content mode sources src/content/ instead.
+name: "Skeleton placeholder"
+username: "skeleton"
+headline: "Skeleton placeholder"
+bio:
+  - "Not rendered; skeleton-mode loader placeholder."
+readmeIntro: "Not rendered; skeleton-mode loader placeholder."
+readmeInterests:
+  - "Not rendered"

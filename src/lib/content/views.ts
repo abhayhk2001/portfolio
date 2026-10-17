@@ -18,8 +18,8 @@ import type {
 
 export type { Category } from './schemas';
 
-/** An authored asset reference resolved to an Astro image in content.config.ts. */
-export type AssetImage = import('astro').ImageMetadata;
+/** An authored image resolved by the content layer (Astro image metadata). */
+export type AuthoredImage = import('astro').ImageMetadata;
 
 export interface ProjectView {
   slug: string;
@@ -36,7 +36,7 @@ export interface ProjectView {
   links: Link[];
   repository?: string | undefined;
   supportedOutcome?: string | undefined;
-  cover?: AssetImage | undefined;
+  cover?: AuthoredImage | undefined;
   coverAlt?: string | undefined;
   tasks: Task[];
   detailReady: boolean;
@@ -70,7 +70,7 @@ export interface ExperienceView {
 
 export type ProjectEntryLike = {
   slug: string;
-  data: ProjectData & { cover?: AssetImage | undefined; coverAlt?: string | undefined };
+  data: ProjectData & { cover?: AuthoredImage | undefined; coverAlt?: string | undefined };
 };
 
 export function toProjectView(entry: ProjectEntryLike): ProjectView {

@@ -1,0 +1,9 @@
+# SYNTHETIC FIXTURE — integration tests only.
+kind: education
+organization: "Fixture University"
+title: "Master of Computer Science"
+startDate: "2022-08-01"
+endDate: "2024-05-31"
+summary:
+  - "Synthetic education fixture."
+publication: published

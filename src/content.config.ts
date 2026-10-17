@@ -2,15 +2,43 @@ import { defineCollection } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { parse as parseYaml } from 'yaml';
 import { z } from 'zod';
+import { resolvePresentationMode } from './site.config';
 import {
   experienceDataSchema,
   profileDataSchema,
   projectDataSchema,
   researchDataSchema,
 } from './lib/content/schemas';
+import { publishedGlob } from './lib/content/published-loader';
+
+/**
+ * Skeleton mode sources the collections from empty skeleton directories so
+ * that authored files — and every asset they reference — stay out of the
+ * build graph entirely: no validation, no processing, no emission, no data
+ * in the output. Content mode sources the authored directories.
+ *
+ * The projects collection uses a published-only loader: draft and archived
+ * records never enter the content store, so their assets are never emitted
+ * and their data can never reach the output. All authored files are still
+ * validated by `npm run content:validate` before every build, in both
+ * modes.
+ */
+const skeletonMode = resolvePresentationMode() === 'skeleton';
+const projectsBase = skeletonMode
+  ? './src/content-skeleton/projects'
+  : './src/content/projects';
+const researchBase = skeletonMode
+  ? './src/content-skeleton/research'
+  : './src/content/research';
+const experienceBase = skeletonMode
+  ? './src/content-skeleton/experience'
+  : './src/content/experience';
+const profileFile = skeletonMode
+  ? 'src/content-skeleton/profile/profile.yaml'
+  : 'src/content/profile/profile.yaml';
 
 const projects = defineCollection({
-  loader: glob({ base: './src/content/projects', pattern: '**/*.md' }),
+  loader: publishedGlob({ base: projectsBase }),
   schema: ({ image }) =>
     projectDataSchema
       .extend({
@@ -38,17 +66,17 @@ const projects = defineCollection({
 });
 
 const research = defineCollection({
-  loader: glob({ base: './src/content/research', pattern: '**/*.yaml' }),
+  loader: glob({ base: researchBase, pattern: '**/*.yaml' }),
   schema: researchDataSchema,
 });
 
 const experience = defineCollection({
-  loader: glob({ base: './src/content/experience', pattern: '**/*.yaml' }),
+  loader: glob({ base: experienceBase, pattern: '**/*.yaml' }),
   schema: experienceDataSchema,
 });
 
 const profile = defineCollection({
-  loader: file('src/content/profile/profile.yaml', {
+  loader: file(profileFile, {
     parser: (text) => [{ id: 'profile', ...parseYaml(text) }],
   }),
   schema: ({ image }) =>

@@ -3,8 +3,7 @@ import '../styles/global.css';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import ViewNav from '../components/ViewNav.astro';
-import { absoluteSiteUrl, siteUrl } from '../lib/url';
-import { siteConfig } from '../site.config';
+import { siteUrl } from '../lib/url';
 import type { PresentationMode } from '../site.config';
 import type { ProfileRecord } from '../lib/content/load';
 
@@ -21,9 +20,10 @@ const { title, description, active, mode, profile, projectCount } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const pageTitle =
   mode === 'content' && profile !== undefined ? `${title} — ${profile.name}` : `${title} — portfolio`;
+// Astro.url.pathname already includes the deployment base.
 const canonical =
-  mode === 'content'
-    ? absoluteSiteUrl(siteConfig.deployment.origin, base, Astro.url.pathname)
+  mode === 'content' && Astro.site !== undefined
+    ? new URL(Astro.url.pathname, Astro.site).toString()
     : undefined;
 ---
 <!doctype html>

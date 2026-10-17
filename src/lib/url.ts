@@ -6,7 +6,7 @@
 /** Join a site-relative path onto a base. Always returns a leading-slash path. */
 export function siteUrl(base: string, path: string): string {
   const normalizedBase = base.endsWith('/') ? base : `${base}/`;
-  const cleanPath = path.startsWith('/') ? path.slice(1) : path;
+  const cleanPath = path.replace(/^\/+/, '');
   return `${normalizedBase}${cleanPath}`;
 }
 
