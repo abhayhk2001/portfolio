@@ -13,7 +13,7 @@
     "check": "astro check && tsc --noEmit -p tsconfig.scripts.json",
     "test": "vitest run",
     "test:integration": "vitest run --config vitest.integration.config.ts",
-    "test:e2e": "playwright test",
+    "test:e2e": "tsx scripts/e2e-build.ts && playwright test",
     "content:validate": "tsx scripts/validate-content.ts",
     "project:new": "tsx scripts/new-project.ts",
     "github:sync": "tsx scripts/sync-github.ts"
