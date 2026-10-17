@@ -1,0 +1,26 @@
+# Site profile (single record): src/content/profile/profile.yaml
+# Copy this template into that path and fill in the fields.
+
+name: ""
+username: ""
+headline: ""          # current program / role, e.g. "MCS student at UIUC"
+bio:                  # 2–3 concise lines shown in the sidebar
+  - ""
+  - ""
+# location: ""
+# email: ""
+# avatar: ./avatar.png   # optional, relative to this file; store next to it (outside public/)
+# cvFile: ./cv.pdf       # optional CV, relative to this file; emitted only in content mode
+links:                # up to 8 actions shown in the sidebar (external or site-relative)
+  # - kind: github    # code | paper | demo | site | docs | github | linkedin | other
+  #   label: "GitHub"
+  #   url: https://github.com/your-username
+  # - kind: linkedin
+  #   label: "LinkedIn"
+  #   url: https://www.linkedin.com/in/your-profile
+affiliations: []      # optional labeled affiliations
+#   - label: "University of Illinois Urbana-Champaign"
+#     url: https://illinois.edu
+
+readmeIntro: ""      # short Overview introduction (about 80–140 words total with interests)
+readmeInterests: []  # 1–3 short interests

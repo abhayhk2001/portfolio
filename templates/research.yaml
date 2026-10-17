@@ -1,0 +1,14 @@
+# One research record per file: src/content/research/<slug>.yaml
+# Copy this template, rename the file, and fill in the fields.
+
+title: ""
+authors: []          # full author list, e.g. ["A. H. Kashyap", "..."]
+year: 2026
+# venue: ""          # conference/journal name, if applicable
+status: in-progress  # published | accepted | submitted | preprint | in-progress
+# doi: ""
+# paperUrl: ""
+# codeUrl: ""
+# projectSlug: ""    # must match an existing project file in src/content/projects/
+# summary: ""        # 1–2 sentence summary shown in listings
+publication: draft   # draft | published | archived

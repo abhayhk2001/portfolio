@@ -1,0 +1,15 @@
+# One experience record per file: src/content/experience/<slug>.yaml
+# Copy this template, rename the file, and fill in the fields.
+
+kind: role             # role | education
+organization: ""
+title: ""
+# location: ""
+startDate: "2020-01-01"
+# endDate: "2022-01-01"   # omit for ongoing roles
+summary: []            # 1–6 concise bullet points (outcomes with context)
+# links:               # optional, up to 4
+#   - kind: site       # code | paper | demo | site | docs | github | linkedin | other
+#     label: "Website"
+#     url: https://example.com
+publication: draft     # draft | published | archived
