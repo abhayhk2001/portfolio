@@ -78,8 +78,8 @@ export const taskSchema = z.object({
 export interface Task {
   title: string;
   status: TaskStatus;
-  createdAt?: Date;
-  updatedAt?: Date;
+  createdAt?: Date | undefined;
+  updatedAt?: Date | undefined;
 }
 
 export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -125,12 +125,12 @@ export interface ProjectData {
   publication: PublicationStatus;
   lifecycle: LifecycleStatus;
   featured: boolean;
-  featuredOrder?: number;
+  featuredOrder?: number | undefined;
   sortOrder: number;
   updatedAt: Date;
   links: Link[];
-  repository?: string;
-  supportedOutcome?: string;
+  repository?: string | undefined;
+  supportedOutcome?: string | undefined;
   tasks: Task[];
   detailReady: boolean;
 }
@@ -154,13 +154,13 @@ export interface ResearchData {
   title: string;
   authors: string[];
   year: number;
-  venue?: string;
+  venue?: string | undefined;
   status: ResearchStatus;
-  doi?: string;
-  paperUrl?: string;
-  codeUrl?: string;
-  projectSlug?: string;
-  summary?: string;
+  doi?: string | undefined;
+  paperUrl?: string | undefined;
+  codeUrl?: string | undefined;
+  projectSlug?: string | undefined;
+  summary?: string | undefined;
   publication: PublicationStatus;
 }
 
@@ -190,9 +190,9 @@ export interface ExperienceData {
   kind: ExperienceKind;
   organization: string;
   title: string;
-  location?: string;
+  location?: string | undefined;
   startDate: Date;
-  endDate?: Date;
+  endDate?: Date | undefined;
   summary: string[];
   links: Link[];
   publication: PublicationStatus;
@@ -230,11 +230,11 @@ export interface ProfileData {
   username: string;
   headline: string;
   bio: string[];
-  location?: string;
-  email?: string;
-  cvFile?: string;
+  location?: string | undefined;
+  email?: string | undefined;
+  cvFile?: string | undefined;
   links: Link[];
-  affiliations: { label: string; url?: string }[];
+  affiliations: { label: string; url: string | undefined }[];
   readmeIntro: string;
   readmeInterests: string[];
 }

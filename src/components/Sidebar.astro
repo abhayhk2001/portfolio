@@ -1,0 +1,110 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './icons/Icon.astro';
+import Skeleton from './Skeleton.astro';
+import type { PresentationMode } from '../site.config';
+import type { ProfileRecord } from '../lib/content/load';
+
+interface Props {
+  mode: PresentationMode;
+  profile?: ProfileRecord | undefined;
+  cvUrl?: string | undefined;
+}
+
+const { mode, profile, cvUrl } = Astro.props;
+
+const actionLinks =
+  profile !== undefined
+    ? [...profile.links, ...(cvUrl !== undefined ? [{ kind: 'cv' as const, label: 'Download CV', url: cvUrl }] : [])]
+    : [];
+
+function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const first = parts[0]?.[0] ?? '';
+  const last = parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? '') : '';
+  return `${first}${last}`.toUpperCase() || '?';
+}
+---
+<aside class="sidebar" aria-label="Profile">
+  {
+    mode === 'content' ? (
+      <>
+        {profile?.avatar !== undefined ? (
+          <Image
+            class="sidebar__avatar"
+            src={profile.avatar}
+            alt={`Portrait of ${profile.name}`}
+            width={256}
+            height={256}
+          />
+        ) : (
+          <span class="sidebar__avatar sidebar__avatar--initials" aria-hidden="true">
+            {profile !== undefined ? initials(profile.name) : ''}
+          </span>
+        )}
+        <h1 class="sidebar__name">{profile?.name ?? 'Profile'}</h1>
+        <p class="sidebar__username">{profile?.username ?? ''}</p>
+        <p class="sidebar__headline">{profile?.headline ?? ''}</p>
+        {profile !== undefined && profile.bio.length > 0 && (
+          <ul class="sidebar__bio">
+            {profile.bio.map((line) => (
+              <li>{line}</li>
+            ))}
+          </ul>
+        )}
+        {actionLinks.length > 0 && (
+          <div class="sidebar__actions">
+            {actionLinks.map((link) => (
+              <a class="button button--primary" href={link.url}>
+                {link.label}
+              </a>
+            ))}
+          </div>
+        )}
+        {(profile?.location !== undefined || profile?.email !== undefined) && (
+          <div class="sidebar__meta">
+            {profile.location !== undefined && (
+              <p class="sidebar__meta-row">
+                <Icon name="location" class="sidebar__meta-icon" />
+                <span>{profile.location}</span>
+              </p>
+            )}
+            {profile.email !== undefined && (
+              <p class="sidebar__meta-row">
+                <Icon name="mail" class="sidebar__meta-icon" />
+                <a href={`mailto:${profile.email}`}>{profile.email}</a>
+              </p>
+            )}
+          </div>
+        )}
+        {profile !== undefined && profile.affiliations.length > 0 && (
+          <ul class="sidebar__affiliations">
+            {profile.affiliations.map((affiliation) =>
+              affiliation.url !== undefined ? (
+                <li>
+                  <a href={affiliation.url}>{affiliation.label}</a>
+                </li>
+              ) : (
+                <li>{affiliation.label}</li>
+              ),
+            )}
+          </ul>
+        )}
+      </>
+    ) : (
+      <>
+        <Skeleton kind="circle" style="width: 240px; height: 240px" />
+        <Skeleton kind="bar" style="width: 10rem; height: 24px" />
+        <Skeleton kind="bar" style="width: 7rem; height: 16px" />
+        <Skeleton kind="bar" style="width: 12rem; height: 16px" />
+        <Skeleton kind="line" />
+        <Skeleton kind="line" style="max-width: 30ch" />
+        <div class="sidebar__actions">
+          <Skeleton kind="pill" style="width: 9rem; height: 32px" />
+          <Skeleton kind="pill" style="width: 7rem; height: 32px" />
+        </div>
+        <Skeleton kind="line" style="max-width: 24ch" />
+        <Skeleton kind="line" style="max-width: 20ch" />
+      </>
+    )}
+  </aside>

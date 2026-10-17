@@ -69,7 +69,7 @@ const ruleProjects: {
   slug: string;
   publication: PublicationStatus;
   featured: boolean;
-  featuredOrder?: number;
+  featuredOrder: number | undefined;
   technologies: string[];
 }[] = [];
 
@@ -86,7 +86,7 @@ for (const file of projectFiles) {
     slug: file.slug,
     publication: data.publication,
     featured: data.featured,
-    ...(data.featuredOrder !== undefined ? { featuredOrder: data.featuredOrder } : {}),
+    featuredOrder: data.featuredOrder,
     technologies: data.technologies,
   });
   if (data.cover !== undefined) {
@@ -99,7 +99,7 @@ errors.push(...checkSlugFormat(projectFiles.map((file) => file.slug)));
 // --- Research --------------------------------------------------------------
 const researchFiles = listYamlRecords(RESEARCH_DIR);
 counts.research = researchFiles.length;
-const ruleResearch: { slug: string; projectSlug?: string }[] = [];
+const ruleResearch: { slug: string; projectSlug?: string | undefined }[] = [];
 for (const file of researchFiles) {
   const parsed = researchDataSchema.safeParse(file.data);
   if (!parsed.success) {
@@ -108,10 +108,7 @@ for (const file of researchFiles) {
     }
     continue;
   }
-  ruleResearch.push({
-    slug: file.slug,
-    ...(parsed.data.projectSlug !== undefined ? { projectSlug: parsed.data.projectSlug } : {}),
-  });
+  ruleResearch.push({ slug: file.slug, projectSlug: parsed.data.projectSlug });
 }
 
 // --- Experience -------------------------------------------------------------

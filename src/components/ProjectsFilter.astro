@@ -1,0 +1,94 @@
+---
+/**
+ * Progressive-enhancement filter for the Projects view (content mode only).
+ * All cards are server-rendered in the initial HTML; this script only shows
+ * or hides them. Without JavaScript the controls stay hidden and every
+ * published card remains visible.
+ */
+import Icon from './icons/Icon.astro';
+import { CATEGORY_LABELS, type Category, type ProjectView } from '../lib/content/views';
+
+interface Props {
+  projects: ProjectView[];
+}
+
+const { projects } = Astro.props;
+const categories: Category[] = ['research', 'systems', 'software', 'data'].filter(
+  (category) => projects.some((project) => project.category === category),
+) as Category[];
+---
+<form class="project-filter" hidden data-project-filter>
+  <div class="project-filter__search">
+    <label class="sr-only" for="project-search">Search projects</label>
+    <Icon name="search" class="project-filter__search-icon" />
+    <input
+      type="search"
+      id="project-search"
+      name="q"
+      placeholder="Search title, summary, or technologies"
+      autocomplete="off"
+    />
+  </div>
+  <div class="project-filter__category">
+    <label class="sr-only" for="project-category">Filter by category</label>
+    <select id="project-category" name="category">
+      <option value="">All categories</option>
+      {categories.map((category) => (
+        <option value={category}>{CATEGORY_LABELS[category]}</option>
+      ))}
+    </select>
+  </div>
+  <p class="project-filter__count" aria-live="polite" data-project-count></p>
+  <button type="button" class="button button--small" data-project-reset hidden>
+    Reset
+  </button>
+</form>
+<p class="project-empty" role="status" data-project-empty hidden>
+  No projects match the current search and filter.
+</p>
+
+<script>
+  const form = document.querySelector<HTMLElement>('[data-project-filter]');
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-search]'));
+  const search = document.querySelector<HTMLInputElement>('#project-search');
+  const category = document.querySelector<HTMLSelectElement>('#project-category');
+  const count = document.querySelector<HTMLElement>('[data-project-count]');
+  const empty = document.querySelector<HTMLElement>('[data-project-empty]');
+  const reset = document.querySelector<HTMLButtonElement>('[data-project-reset]');
+
+  // Without JavaScript these controls stay hidden and all cards remain visible.
+  if (form !== null) form.hidden = false;
+
+  function apply(): void {
+    if (search === null || category === null) return;
+    const query = search.value.trim().toLowerCase();
+    const selected = category.value;
+    let shown = 0;
+    for (const card of cards) {
+      const matchesQuery =
+        query.length === 0 || (card.dataset.search ?? '').toLowerCase().includes(query);
+      const matchesCategory = selected === '' || card.dataset.category === selected;
+      const show = matchesQuery && matchesCategory;
+      card.hidden = !show;
+      if (show) shown += 1;
+    }
+    const total = cards.length;
+    if (count !== null) {
+      count.textContent = shown === total ? `${total} projects` : `${shown} of ${total} projects`;
+    }
+    if (empty !== null) empty.hidden = shown !== 0;
+    if (reset !== null) reset.hidden = query.length === 0 && selected === '';
+  }
+
+  if (search !== null) search.addEventListener('input', apply);
+  if (category !== null) category.addEventListener('change', apply);
+  if (reset !== null) {
+    reset.addEventListener('click', () => {
+      if (search !== null) search.value = '';
+      if (category !== null) category.value = '';
+      apply();
+      search?.focus();
+    });
+  }
+  apply();
+</script>

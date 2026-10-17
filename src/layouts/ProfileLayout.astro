@@ -1,0 +1,59 @@
+---
+import '../styles/global.css';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import ViewNav from '../components/ViewNav.astro';
+import { absoluteSiteUrl, siteUrl } from '../lib/url';
+import { siteConfig } from '../site.config';
+import type { PresentationMode } from '../site.config';
+import type { ProfileRecord } from '../lib/content/load';
+
+interface Props {
+  title: string;
+  description: string;
+  active: 'overview' | 'projects' | 'research' | 'experience' | 'none';
+  mode: PresentationMode;
+  profile?: ProfileRecord | undefined;
+  projectCount?: number | undefined;
+}
+
+const { title, description, active, mode, profile, projectCount } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const pageTitle =
+  mode === 'content' && profile !== undefined ? `${title} — ${profile.name}` : `${title} — portfolio`;
+const canonical =
+  mode === 'content'
+    ? absoluteSiteUrl(siteConfig.deployment.origin, base, Astro.url.pathname)
+    : undefined;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    {mode === 'skeleton' && <meta name="robots" content="noindex, nofollow" />}
+    {canonical !== undefined && <link rel="canonical" href={canonical} />}
+    <link rel="icon" type="image/svg+xml" href={siteUrl(base, 'favicon.svg')} />
+    <meta name="theme-color" content="#0d1117" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <Header mode={mode} profile={profile} />
+    <ViewNav active={active} projectCount={projectCount} />
+    {mode === 'skeleton' && <p class="mode-banner">Skeleton preview — content will be added.</p>}
+    <div class="shell">
+      <div class="page-grid">
+        <div class="sidebar-slot">
+          <slot name="sidebar" />
+        </div>
+        <main id="main-content" class="main-slot">
+          <slot />
+        </main>
+      </div>
+    </div>
+    <Footer mode={mode} profile={profile} />
+  </body>
+</html>

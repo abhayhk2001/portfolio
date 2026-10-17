@@ -10,7 +10,7 @@
  * depth on top of `npm run content:validate`) and violations fail the build.
  */
 import { getCollection } from 'astro:content';
-import { resolvePresentationMode } from '../site.config';
+import { resolvePresentationMode } from '../../site.config';
 import { checkFeaturedRules, checkProjectReferences, checkPublishReadiness } from './rules';
 import {
   selectFeatured,
@@ -27,14 +27,14 @@ export interface ProfileRecord {
   username: string;
   headline: string;
   bio: string[];
-  location?: string;
-  email?: string;
-  cvFile?: string;
+  location?: string | undefined;
+  email?: string | undefined;
+  cvFile?: string | undefined;
   links: import('./schemas').Link[];
-  affiliations: { label: string; url?: string }[];
+  affiliations: { label: string; url?: string | undefined }[];
   readmeIntro: string;
   readmeInterests: string[];
-  avatar?: import('astro').ImageMetadata;
+  avatar?: import('astro').ImageMetadata | undefined;
 }
 
 export interface ContentBundle {
@@ -74,29 +74,36 @@ export async function loadContentBundle(): Promise<ContentBundle> {
       getCollection('profile'),
     ]);
 
-  const projects = selectPublishedProjects(projectEntries);
-  const research = selectPublishedResearch(researchEntries);
-  const experience = selectPublishedExperience(experienceEntries);
+  const projects = selectPublishedProjects(
+    projectEntries.map((entry) => ({ slug: entry.id, data: entry.data })),
+  );
+  const research = selectPublishedResearch(
+    researchEntries.map((entry) => ({ slug: entry.id, data: entry.data })),
+  );
+  const experience = selectPublishedExperience(
+    experienceEntries.map((entry) => ({ slug: entry.id, data: entry.data })),
+  );
 
   assertCrossRecordInvariants(projects, research);
 
   const profileEntry = profileEntries[0];
-  const profile: ProfileRecord | undefined = profileEntry
-    ? {
-        name: profileEntry.data.name,
-        username: profileEntry.data.username,
-        headline: profileEntry.data.headline,
-        bio: profileEntry.data.bio,
-        location: profileEntry.data.location,
-        email: profileEntry.data.email,
-        cvFile: profileEntry.data.cvFile,
-        links: profileEntry.data.links,
-        affiliations: profileEntry.data.affiliations,
-        readmeIntro: profileEntry.data.readmeIntro,
-        readmeInterests: profileEntry.data.readmeInterests,
-        avatar: profileEntry.data.avatar,
-      }
-    : undefined;
+  const profile: ProfileRecord | undefined =
+    profileEntry !== undefined
+      ? {
+          name: profileEntry.data.name,
+          username: profileEntry.data.username,
+          headline: profileEntry.data.headline,
+          bio: profileEntry.data.bio,
+          location: profileEntry.data.location,
+          email: profileEntry.data.email,
+          cvFile: profileEntry.data.cvFile,
+          links: profileEntry.data.links,
+          affiliations: profileEntry.data.affiliations,
+          readmeIntro: profileEntry.data.readmeIntro,
+          readmeInterests: profileEntry.data.readmeInterests,
+          avatar: profileEntry.data.avatar,
+        }
+      : undefined;
 
   return {
     profile,

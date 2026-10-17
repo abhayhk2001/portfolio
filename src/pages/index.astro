@@ -1,13 +1,36 @@
 ---
-// Temporary page to verify the toolchain; replaced by the real Overview.
+import ProfileLayout from '../layouts/ProfileLayout.astro';
+import ContributionCalendar from '../components/ContributionCalendar.astro';
+import ExperienceTimeline from '../components/ExperienceTimeline.astro';
+import PinnedWork from '../components/PinnedWork.astro';
+import ReadmePanel from '../components/ReadmePanel.astro';
+import ResearchList from '../components/ResearchList.astro';
+import Sidebar from '../components/Sidebar.astro';
+import { resolveCvUrl } from '../lib/content/cv-files';
+import { loadContentBundle } from '../lib/content/load';
+import { resolvePresentationMode } from '../site.config';
+
+const mode = resolvePresentationMode();
+const bundle = await loadContentBundle();
+const cvUrl =
+  mode === 'content' && bundle.profile?.cvFile !== undefined
+    ? await resolveCvUrl(bundle.profile.cvFile)
+    : undefined;
+const PageHeading = mode === 'skeleton' ? 'h1' : 'h2';
 ---
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>portfolio</title>
-  </head>
-  <body>
-    <p>toolchain check</p>
-  </body>
-</html>
+<ProfileLayout
+  title="Overview"
+  description="Portfolio overview: profile, selected work, research, and experience."
+  active="overview"
+  mode={mode}
+  profile={bundle.profile}
+  projectCount={mode === 'content' ? bundle.projects.length : undefined}
+>
+  <Sidebar slot="sidebar" mode={mode} profile={bundle.profile} cvUrl={cvUrl} />
+  <PageHeading class="page-title">Overview</PageHeading>
+  <ReadmePanel mode={mode} profile={bundle.profile} />
+  <PinnedWork mode={mode} projects={bundle.featured} />
+  <ResearchList mode={mode} entries={bundle.research} limit={2} />
+  <ContributionCalendar mode={mode} />
+  <ExperienceTimeline mode={mode} entries={bundle.experience} limit={3} />
+</ProfileLayout>

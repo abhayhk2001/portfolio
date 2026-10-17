@@ -1,0 +1,53 @@
+---
+import ProjectCard from './ProjectCard.astro';
+import Skeleton from './Skeleton.astro';
+import { siteUrl } from '../lib/url';
+import type { PresentationMode } from '../site.config';
+import type { ProjectView } from '../lib/content/views';
+
+interface Props {
+  mode: PresentationMode;
+  projects: ProjectView[];
+}
+
+const { mode, projects } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+<section class="overview-section" aria-labelledby="pinned-heading">
+  <div class="section-head">
+    <h2 id="pinned-heading">Pinned work</h2>
+    {mode === 'content' && (
+      <a class="section-head__link" href={siteUrl(base, '/projects/')}>
+        See all projects
+      </a>
+    )}
+  </div>
+  {
+    mode === 'content' ? (
+      projects.length > 0 ? (
+        <ul class="project-grid" aria-label="Pinned projects">
+          {projects.map((project) => (
+            <li>
+              <ProjectCard project={project} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="empty-note">
+          No projects are pinned yet. Mark a published project as
+          <code> featured: true</code> with a unique <code>featuredOrder</code> to pin it here.
+        </p>
+      )
+    ) : (
+      <>
+        <p class="placeholder-note">Content will be added here — selected projects will be pinned.</p>
+        <ul class="project-grid" aria-hidden="true">
+          {[0, 1, 2, 3].map(() => (
+            <li>
+              <Skeleton kind="card" style="height: 172px" />
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
+</section>

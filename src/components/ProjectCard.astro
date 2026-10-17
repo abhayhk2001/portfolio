@@ -1,0 +1,74 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './icons/Icon.astro';
+import {
+  CATEGORY_LABELS,
+  LIFECYCLE_LABELS,
+  primaryLink,
+  type ProjectView,
+} from '../lib/content/views';
+
+interface Props {
+  project: ProjectView;
+}
+
+const { project } = Astro.props;
+const titleLink = primaryLink(project);
+const searchIndex = [project.title, project.summary, ...project.technologies].join(' ');
+---
+<article
+  class="project-card"
+  id={`project-${project.slug}`}
+  data-search={searchIndex}
+  data-category={project.category}
+>
+  <div class="project-card__head">
+    <Icon name="repo" class="project-card__repo-icon" />
+    <div class="project-card__title-block">
+      <h3 class="project-card__title">
+        {titleLink !== undefined ? (
+          <a href={titleLink.url} rel="external">
+            {project.title}
+          </a>
+        ) : (
+          project.title
+        )}
+      </h3>
+      <p class="project-card__category">{CATEGORY_LABELS[project.category]}</p>
+    </div>
+  </div>
+  {
+    project.cover !== undefined && (
+      <Image
+        class="project-card__cover"
+        src={project.cover}
+        alt={project.coverAlt ?? ''}
+        width={640}
+        loading="lazy"
+      />
+    )
+  }
+  <p class="project-card__summary">{project.summary}</p>
+  {project.supportedOutcome !== undefined && (
+    <p class="project-card__outcome">{project.supportedOutcome}</p>
+  )}
+  <ul class="project-card__tech" aria-label="Technologies">
+    {project.technologies.map((technology) => (
+      <li>{technology}</li>
+    ))}
+  </ul>
+  <div class="project-card__foot">
+    <span class="project-card__lifecycle">{LIFECYCLE_LABELS[project.lifecycle]}</span>
+    {project.links.length > 0 && (
+      <ul class="project-card__links">
+        {project.links.map((link) => (
+          <li>
+            <a href={link.url} rel="external">
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</article>

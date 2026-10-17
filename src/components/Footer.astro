@@ -1,0 +1,21 @@
+---
+import type { PresentationMode } from '../site.config';
+import type { ProfileRecord } from '../lib/content/load';
+
+interface Props {
+  mode: PresentationMode;
+  profile?: ProfileRecord | undefined;
+}
+
+const { mode, profile } = Astro.props;
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    {mode === 'content' && profile !== undefined ? (
+      <p>© {year} {profile.name} · Built with Astro</p>
+    ) : (
+      <p>© {year} portfolio · Skeleton preview</p>
+    )}
+  </div>
+</footer>

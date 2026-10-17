@@ -1,0 +1,62 @@
+---
+import ProfileLayout from '../../layouts/ProfileLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import ProjectsFilter from '../../components/ProjectsFilter.astro';
+import Sidebar from '../../components/Sidebar.astro';
+import Skeleton from '../../components/Skeleton.astro';
+import { resolveCvUrl } from '../../lib/content/cv-files';
+import { loadContentBundle } from '../../lib/content/load';
+import { resolvePresentationMode } from '../../site.config';
+
+const mode = resolvePresentationMode();
+const bundle = await loadContentBundle();
+const cvUrl =
+  mode === 'content' && bundle.profile?.cvFile !== undefined
+    ? await resolveCvUrl(bundle.profile.cvFile)
+    : undefined;
+const PageHeading = mode === 'skeleton' ? 'h1' : 'h2';
+---
+<ProfileLayout
+  title="Projects"
+  description="All published portfolio projects."
+  active="projects"
+  mode={mode}
+  profile={bundle.profile}
+  projectCount={mode === 'content' ? bundle.projects.length : undefined}
+>
+  <Sidebar slot="sidebar" mode={mode} profile={bundle.profile} cvUrl={cvUrl} />
+  <PageHeading class="page-title">Projects</PageHeading>
+  {
+    mode === 'content' ? (
+      bundle.projects.length > 0 ? (
+        <>
+          <ProjectsFilter projects={bundle.projects} />
+          <ul class="project-grid" aria-label="All projects">
+            {bundle.projects.map((project) => (
+              <li>
+                <ProjectCard project={project} />
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <p class="empty-note">
+          No projects published yet. Add Markdown files to <code>src/content/projects/</code> and
+          set <code>publication: published</code>.
+        </p>
+      )
+    ) : (
+      <>
+        <p class="placeholder-note">
+          Content will be added here — a searchable, filterable listing of published projects.
+        </p>
+        <ul class="project-grid" aria-hidden="true">
+          {[0, 1, 2, 3, 4, 5].map(() => (
+            <li>
+              <Skeleton kind="card" style="height: 172px" />
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
+</ProfileLayout>

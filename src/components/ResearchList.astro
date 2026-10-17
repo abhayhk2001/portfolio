@@ -1,0 +1,112 @@
+---
+import Skeleton from './Skeleton.astro';
+import { siteUrl } from '../lib/url';
+import type { PresentationMode } from '../site.config';
+import type { ProjectView, ResearchView } from '../lib/content/views';
+import { RESEARCH_STATUS_LABELS } from '../lib/content/views';
+
+interface Props {
+  mode: PresentationMode;
+  entries: ResearchView[];
+  /** When set, render a preview with a link to the full Research view. */
+  limit?: number | undefined;
+  projects?: ProjectView[] | undefined;
+  heading?: string | undefined;
+  headingId?: string | undefined;
+}
+
+const { mode, entries, limit, projects = [], heading = 'Research', headingId = 'research-heading' } =
+  Astro.props;
+const base = import.meta.env.BASE_URL;
+const shown = limit !== undefined ? entries.slice(0, limit) : entries;
+const publishedSlugs = new Set(projects.map((project) => project.slug));
+---
+<section class="overview-section" aria-labelledby={headingId}>
+  <div class="section-head">
+    <h2 id={headingId}>{heading}</h2>
+    {mode === 'content' && limit !== undefined && (
+      <a class="section-head__link" href={siteUrl(base, '/research/')}>
+        See all research
+      </a>
+    )}
+  </div>
+  {
+    mode === 'content' ? (
+      entries.length > 0 ? (
+        <ul class="record-list">
+          {shown.map((entry) => (
+            <li class="record">
+              <div class="record__main">
+                <h3 class="record__title">{entry.title}</h3>
+                <p class="record__meta">
+                  {entry.authors.join(', ')}
+                  {entry.venue !== undefined && <> · {entry.venue}</>}
+                </p>
+                <p class="record__sub">
+                  {entry.year} · {RESEARCH_STATUS_LABELS[entry.status]}
+                  {entry.projectSlug !== undefined && publishedSlugs.has(entry.projectSlug) && (
+                    <>
+                      {' '}
+                      ·{' '}
+                      <a href={siteUrl(base, `/projects/#project-${entry.projectSlug}`)}>
+                        Related project
+                      </a>
+                    </>
+                  )}
+                </p>
+                {entry.summary !== undefined && <p class="record__summary">{entry.summary}</p>}
+              </div>
+              {(entry.paperUrl !== undefined ||
+                entry.codeUrl !== undefined ||
+                entry.doi !== undefined) && (
+                <ul class="record__links">
+                  {entry.paperUrl !== undefined && (
+                    <li>
+                      <a href={entry.paperUrl} rel="external">
+                        Paper
+                      </a>
+                    </li>
+                  )}
+                  {entry.codeUrl !== undefined && (
+                    <li>
+                      <a href={entry.codeUrl} rel="external">
+                        Code
+                      </a>
+                    </li>
+                  )}
+                  {entry.doi !== undefined && (
+                    <li>
+                      <a href={`https://doi.org/${entry.doi}`} rel="external">
+                        DOI
+                      </a>
+                    </li>
+                  )}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="empty-note">
+          No research records published yet. Add YAML files to
+          <code> src/content/research/</code> and set
+          <code> publication: published</code>.
+        </p>
+      )
+    ) : (
+      <>
+        <p class="placeholder-note">Content will be added here — publications and research projects.</p>
+        <ul class="record-list" aria-hidden="true">
+          {[0, 1].map(() => (
+            <li class="record">
+              <div class="record__main">
+                <Skeleton kind="bar" style="width: 16rem; height: 18px" />
+                <Skeleton kind="line" style="max-width: 32ch" />
+                <Skeleton kind="line" style="max-width: 24ch" />
+              </div>
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
+</section>

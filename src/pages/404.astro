@@ -1,0 +1,22 @@
+---
+import ProfileLayout from '../layouts/ProfileLayout.astro';
+import Icon from '../components/icons/Icon.astro';
+import { absoluteLink } from '../lib/url';
+import { resolvePresentationMode } from '../site.config';
+
+const mode = resolvePresentationMode();
+const home = absoluteLink(import.meta.env.BASE_URL, '/');
+---
+<ProfileLayout
+  title="Page not found"
+  description="The requested page does not exist."
+  active="none"
+  mode={mode}
+>
+  <div class="notfound">
+    <Icon name="circle-slash" size={40} class="notfound__icon" />
+    <h1 class="page-title">Page not found</h1>
+    <p>The page you are looking for does not exist or has moved.</p>
+    <a class="button button--primary" href={home}>Back to the Overview</a>
+  </div>
+</ProfileLayout>

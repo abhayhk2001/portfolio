@@ -16,6 +16,8 @@ import type {
   Task,
 } from './schemas';
 
+export type { Category } from './schemas';
+
 /** An authored asset reference resolved to an Astro image in content.config.ts. */
 export type AssetImage = import('astro').ImageMetadata;
 
@@ -28,13 +30,14 @@ export interface ProjectView {
   publication: PublicationStatus;
   lifecycle: LifecycleStatus;
   featured: boolean;
-  featuredOrder?: number;
+  featuredOrder?: number | undefined;
   sortOrder: number;
   updatedAt: Date;
   links: Link[];
-  repository?: string;
-  supportedOutcome?: string;
-  cover?: AssetImage;
+  repository?: string | undefined;
+  supportedOutcome?: string | undefined;
+  cover?: AssetImage | undefined;
+  coverAlt?: string | undefined;
   tasks: Task[];
   detailReady: boolean;
 }
@@ -44,13 +47,13 @@ export interface ResearchView {
   title: string;
   authors: string[];
   year: number;
-  venue?: string;
+  venue?: string | undefined;
   status: ResearchData['status'];
-  doi?: string;
-  paperUrl?: string;
-  codeUrl?: string;
-  projectSlug?: string;
-  summary?: string;
+  doi?: string | undefined;
+  paperUrl?: string | undefined;
+  codeUrl?: string | undefined;
+  projectSlug?: string | undefined;
+  summary?: string | undefined;
 }
 
 export interface ExperienceView {
@@ -58,16 +61,16 @@ export interface ExperienceView {
   kind: ExperienceData['kind'];
   organization: string;
   title: string;
-  location?: string;
+  location?: string | undefined;
   startDate: Date;
-  endDate?: Date;
+  endDate?: Date | undefined;
   summary: string[];
   links: Link[];
 }
 
 export type ProjectEntryLike = {
   slug: string;
-  data: ProjectData & { cover?: AssetImage };
+  data: ProjectData & { cover?: AssetImage | undefined; coverAlt?: string | undefined };
 };
 
 export function toProjectView(entry: ProjectEntryLike): ProjectView {
@@ -175,3 +178,40 @@ export function collectCategories(projects: ProjectView[], order: Category[]): C
   const present = new Set(projects.map((project) => project.category));
   return order.filter((category) => present.has(category));
 }
+
+/**
+ * The best available real artifact for a project title link, by kind
+ * priority. Returns undefined when the project has no evidence links;
+ * the title then renders as plain text (no fabricated destination).
+ */
+const PRIMARY_LINK_PRIORITY: Link['kind'][] = ['code', 'paper', 'demo', 'site', 'docs', 'github', 'linkedin', 'other'];
+
+export function primaryLink(project: ProjectView): Link | undefined {
+  for (const kind of PRIMARY_LINK_PRIORITY) {
+    const link = project.links.find((candidate) => candidate.kind === kind);
+    if (link !== undefined) return link;
+  }
+  return undefined;
+}
+
+export const CATEGORY_LABELS: Record<Category, string> = {
+  software: 'Software',
+  systems: 'Systems',
+  research: 'Research',
+  data: 'Data',
+};
+
+export const LIFECYCLE_LABELS: Record<LifecycleStatus, string> = {
+  planned: 'Planned',
+  active: 'Active',
+  paused: 'Paused',
+  completed: 'Completed',
+};
+
+export const RESEARCH_STATUS_LABELS: Record<ResearchData['status'], string> = {
+  published: 'Published',
+  accepted: 'Accepted',
+  submitted: 'Submitted',
+  preprint: 'Preprint',
+  'in-progress': 'In progress',
+};

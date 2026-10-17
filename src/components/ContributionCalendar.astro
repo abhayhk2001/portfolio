@@ -1,0 +1,35 @@
+---
+/**
+ * GitHub contribution calendar section.
+ *
+ * Skeleton mode: a decorative, monochrome calendar shape (no green
+ * activity, no fake data). Content mode: honest absence until the
+ * disabled GitHub adapter produces a validated snapshot — see
+ * scripts/sync-github.ts and src/lib/github/.
+ */
+import type { PresentationMode } from '../site.config';
+
+interface Props {
+  mode: PresentationMode;
+}
+
+const { mode } = Astro.props;
+---
+<section class="overview-section" aria-labelledby="contributions-heading">
+  <div class="section-head">
+    <h2 id="contributions-heading">GitHub contributions</h2>
+  </div>
+  {
+    mode === 'content' ? (
+      <p class="empty-note">
+        GitHub contribution data is not available. The build-time GitHub adapter is disabled by
+        default; enable it and run <code>npm run github:sync</code> to publish a validated,
+        sanitized snapshot (see <code>docs/content-authoring.md</code>).
+      </p>
+    ) : (
+      <>
+        <p class="placeholder-note">Content will be added here — a contribution calendar appears when GitHub data is enabled.</p>
+        <div class="calendar-placeholder" aria-hidden="true"></div>
+      </>
+    )}
+</section>

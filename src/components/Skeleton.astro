@@ -1,0 +1,19 @@
+---
+/**
+ * Decorative static placeholder shapes for skeleton mode.
+ * Always aria-hidden; never animated, never interactive, and never used
+ * to simulate loading state.
+ */
+interface Props {
+  kind: 'line' | 'bar' | 'pill' | 'circle' | 'card' | 'badge';
+  class?: string;
+  style?: string;
+}
+
+const { kind, class: className, style } = Astro.props;
+---
+<span
+  aria-hidden="true"
+  class:list={['placeholder', `placeholder--${kind}`, className]}
+  style={style}
+></span>

@@ -1,0 +1,45 @@
+---
+import Icon from './icons/Icon.astro';
+import Skeleton from './Skeleton.astro';
+import { siteConfig } from '../site.config';
+import type { PresentationMode } from '../site.config';
+import type { ProfileRecord } from '../lib/content/load';
+
+interface Props {
+  mode: PresentationMode;
+  profile?: ProfileRecord | undefined;
+}
+
+const { mode, profile } = Astro.props;
+const identity =
+  mode === 'content' && profile !== undefined ? `${profile.username} / portfolio` : 'portfolio';
+---
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="site-header__brand" href={import.meta.env.BASE_URL} aria-label="Portfolio home">
+      <span class="site-header__mark" aria-hidden="true">
+        <Icon name="code-square" size={20} />
+      </span>
+      <span class="site-header__identity">{identity}</span>
+    </a>
+    <div class="site-header__actions">
+      {
+        mode === 'content' && (
+          <a
+            class="site-header__icon-link"
+            href={`https://github.com/${siteConfig.github.username}`}
+            aria-label="GitHub profile"
+          >
+            <Icon name="mark-github" size={20} />
+          </a>
+        )
+      }
+      {mode === 'skeleton' && (
+        <>
+          <Skeleton kind="pill" style="width: 5.5rem; height: 26px" />
+          <Skeleton kind="pill" style="width: 7rem; height: 26px" />
+        </>
+      )}
+    </div>
+  </div>
+</header>

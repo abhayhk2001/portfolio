@@ -8,12 +8,12 @@ export interface RuleProject {
   slug: string;
   publication: PublicationStatus;
   featured: boolean;
-  featuredOrder?: number;
+  featuredOrder?: number | undefined;
 }
 
 export interface RuleResearch {
   slug: string;
-  projectSlug?: string;
+  projectSlug?: string | undefined;
 }
 
 export const MAX_FEATURED = 6;

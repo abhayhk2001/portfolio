@@ -1,0 +1,55 @@
+---
+import Icon from './icons/Icon.astro';
+import Skeleton from './Skeleton.astro';
+import { siteUrl } from '../lib/url';
+import type { PresentationMode } from '../site.config';
+import type { ProfileRecord } from '../lib/content/load';
+
+interface Props {
+  mode: PresentationMode;
+  profile?: ProfileRecord | undefined;
+}
+
+const { mode, profile } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const fileLabel =
+  mode === 'content' && profile !== undefined ? `${profile.username} / README.md` : 'README.md';
+---
+<section class="panel" aria-labelledby="readme-heading">
+  <h2 class="panel__file-heading" id="readme-heading">
+    <Icon name="file" class="panel__file-icon" />
+    <span>{fileLabel}</span>
+  </h2>
+  {
+    mode === 'content' ? (
+      profile !== undefined ? (
+        <>
+          <p class="readme__intro">{profile.readmeIntro}</p>
+          {profile.readmeInterests.length > 0 && (
+            <ul class="readme__interests">
+              {profile.readmeInterests.map((interest) => (
+                <li>{interest}</li>
+              ))}
+            </ul>
+          )}
+          <p class="readme__links">
+            <a href={siteUrl(base, '/research/')}>See Research</a>
+            <span aria-hidden="true">·</span>
+            <a href={siteUrl(base, '/projects/')}>See Projects</a>
+          </p>
+        </>
+      ) : (
+        <p class="empty-note">
+          No profile record yet. Add <code>src/content/profile/profile.yaml</code> to fill the
+          README panel.
+        </p>
+      )
+    ) : (
+      <>
+        <p class="placeholder-note">Content will be added here — profile introduction, interests, and links.</p>
+        <Skeleton kind="line" />
+        <Skeleton kind="line" style="max-width: 52ch" />
+        <Skeleton kind="line" style="max-width: 44ch" />
+      </>
+    )}
+</section>

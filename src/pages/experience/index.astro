@@ -1,0 +1,33 @@
+---
+import ProfileLayout from '../../layouts/ProfileLayout.astro';
+import ExperienceTimeline from '../../components/ExperienceTimeline.astro';
+import Sidebar from '../../components/Sidebar.astro';
+import { resolveCvUrl } from '../../lib/content/cv-files';
+import { loadContentBundle } from '../../lib/content/load';
+import { resolvePresentationMode } from '../../site.config';
+
+const mode = resolvePresentationMode();
+const bundle = await loadContentBundle();
+const cvUrl =
+  mode === 'content' && bundle.profile?.cvFile !== undefined
+    ? await resolveCvUrl(bundle.profile.cvFile)
+    : undefined;
+const PageHeading = mode === 'skeleton' ? 'h1' : 'h2';
+---
+<ProfileLayout
+  title="Experience"
+  description="Roles and education."
+  active="experience"
+  mode={mode}
+  profile={bundle.profile}
+  projectCount={mode === 'content' ? bundle.projects.length : undefined}
+>
+  <Sidebar slot="sidebar" mode={mode} profile={bundle.profile} cvUrl={cvUrl} />
+  <PageHeading class="page-title">Experience</PageHeading>
+  <ExperienceTimeline
+    mode={mode}
+    entries={bundle.experience}
+    heading="Roles and education"
+    headingId="experience-list-heading"
+  />
+</ProfileLayout>
