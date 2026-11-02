@@ -5,7 +5,7 @@ headline: "Fixture headline"
 bio:
   - "First synthetic bio line."
   - "Second synthetic bio line."
-location: "Champaign, IL"
+location: "Springfield, IL"
 email: "fixture@example.com"
 avatar: ./avatar.png
 cvFile: ./cv.pdf

@@ -14,6 +14,8 @@ The deployment guide is in [`docs/deployment.md`](docs/deployment.md).
 
 ## Quick start
 
+Requires Node 22.22 or later.
+
 ```bash
 npm install
 npm run build           # skeleton preview into dist/
@@ -24,7 +26,7 @@ npm run dev             # local dev server
 The default `presentationMode: "skeleton"` (in `src/site.config.ts`) means
 the dev server also renders the skeleton. To preview content locally,
 export `SITE_PRESENTATION_MODE=content` after copying templates from
-`templates/` into `src/content/`.
+`templates/` into `src/content/` and filling them in.
 
 ## Commands
 
@@ -35,8 +37,8 @@ export `SITE_PRESENTATION_MODE=content` after copying templates from
 | `npm run preview`                | Serve the built `./dist`                                                       |
 | `npm run check`                   | `astro check` (Astro + TS) and `tsc` for the scripts package                    |
 | `npm test`                       | Unit tests (Vitest)                                                            |
-| `npm run test:integration`        | Fixture-driven builds against the real Astro build. **Deletes `src/content` and the GitHub snapshot without restoring them** |
-| `npm run test:e2e`               | Playwright browser checks (temporarily swaps in a content fixture; run `npx playwright install` first) |
+| `npm run test:integration`        | Fixture-driven builds against the real Astro build. **Deletes `src/content` and the GitHub snapshot without restoring them**; `git restore src/content` brings back the tracked files only |
+| `npm run test:e2e`               | Playwright browser checks (temporarily swaps in a content fixture; run `npx playwright install chromium` first) |
 | `npm run content:validate`        | File-based validation of every authored Markdown and YAML file                 |
 | `npm run project:new -- <slug>`  | Create a new project Markdown file from the template                           |
 | `npm run github:sync`             | Fetch a sanitized GitHub snapshot to `src/data/github-snapshot.json`           |

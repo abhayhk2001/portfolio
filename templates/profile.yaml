@@ -19,8 +19,8 @@ links:                # up to 8 actions shown in the sidebar (external or site-r
   #   label: "LinkedIn"
   #   url: https://www.linkedin.com/in/your-profile
 affiliations: []      # optional labeled affiliations
-#   - label: "University of Illinois Urbana-Champaign"
-#     url: https://illinois.edu
+#   - label: "Example University"
+#     url: https://www.example.edu
 
 readmeIntro: ""      # short Overview introduction (about 80–140 words total with interests)
 readmeInterests: []  # 1–3 short interests

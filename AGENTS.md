@@ -50,9 +50,10 @@ These choices are intentional; do not "simplify" past them.
   `src/content-skeleton/`, not from `src/content/`.** That keeps
   authored files — and every asset they reference — completely out of
   the build graph (no validation, no processing, no emission). The
-  `src/content/` directories hold authored content and are ignored in
-  skeleton mode; `.gitkeep` markers keep them in the repository, and
-  `npm run project:new` needs them.
+  `src/content/` directories hold authored content, which the Astro build
+  ignores in skeleton mode but `npm run content:validate` still checks;
+  `.gitkeep` markers keep them in the repository, and `npm run project:new`
+  needs them.
 - **The projects collection uses `publishedGlob` (a tiny custom loader
   in `src/lib/content/published-loader.ts`), not the built-in `glob`
   loader.** Drafts and archived records must never enter the content

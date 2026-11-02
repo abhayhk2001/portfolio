@@ -2,7 +2,7 @@
 kind: role
 organization: "Fixture Labs"
 title: "Systems Engineer"
-location: "Champaign, IL"
+location: "Springfield, IL"
 startDate: "2024-06-01"
 summary:
   - "Built synthetic fixture systems for integration tests."
