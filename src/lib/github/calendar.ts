@@ -30,11 +30,6 @@ export function parseDateUtc(value: string): Date {
   return new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
 }
 
-/** 0 = Sunday … 6 = Saturday, UTC. */
-export function weekdayOf(value: string): number {
-  return parseDateUtc(value).getUTCDay();
-}
-
 export function buildCalendarWeeks(days: ContributionDay[]): CalendarWeek[] {
   const byDate = new Map(days.map((day) => [day.date, day]));
   if (days.length === 0) return [];

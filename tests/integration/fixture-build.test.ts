@@ -3,9 +3,9 @@
  *
  * These prove the acceptance matrix end to end by building the real site
  * with temporary synthetic fixtures (tests/fixtures) and asserting on the
- * emitted HTML and assets. Authored content is cleared and restored around
- * every test; production collections ship empty and are never touched by
- * these fixtures beyond the test run.
+ * emitted HTML and assets. Every test deletes `src/content` and the GitHub
+ * snapshot and does not restore them, so never run this suite in a checkout
+ * that holds real authored content.
  */
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -18,7 +18,6 @@ import {
   emittedImageFiles,
   emittedPdfFiles,
   installSnapshotFixture,
-  listDistFiles,
   readDist,
   removeSnapshot,
   runAstroBuild,
@@ -305,7 +304,6 @@ describe('content validation failures', () => {
 
 describe('project:new script', () => {
   it('creates a valid draft record, refuses overwrites and invalid slugs', () => {
-    copyFixtureContent('invalid/dup-featured-order'); // anything present is fine; cleared next
     clearAuthoredContent();
 
     const created = runProjectNew(['demo-project']);

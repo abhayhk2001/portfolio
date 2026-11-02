@@ -24,7 +24,7 @@ cpSync(join(ROOT, 'tests', 'fixtures', 'content'), CONTENT, { recursive: true })
 copyFileSync(join(ROOT, 'tests', 'fixtures', 'snapshot', 'github-snapshot.json'), SNAPSHOT);
 
 const env: Record<string, string> = {
-  ...Object.fromEntries(Object.entries(process.env).filter(([key, value]) => value !== undefined) as [string, string][]),
+  ...Object.fromEntries(Object.entries(process.env).filter(([, value]) => value !== undefined) as [string, string][]),
   SITE_PRESENTATION_MODE: 'content',
   SITE_GITHUB_ENABLED: 'true',
 };

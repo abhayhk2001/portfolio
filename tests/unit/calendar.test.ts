@@ -3,7 +3,6 @@ import {
   buildCalendarWeeks,
   buildMonthLabels,
   parseDateUtc,
-  weekdayOf,
 } from '../../src/lib/github/calendar';
 import type { ContributionDay } from '../../src/lib/github/snapshot-schema';
 
@@ -63,11 +62,5 @@ describe('buildMonthLabels', () => {
 describe('date helpers', () => {
   it('parses dates as UTC (no timezone drift)', () => {
     expect(parseDateUtc('2025-10-13').toISOString().slice(0, 10)).toBe('2025-10-13');
-  });
-
-  it('computes Sunday-based weekdays', () => {
-    expect(weekdayOf('2025-10-12')).toBe(0); // Sunday
-    expect(weekdayOf('2025-10-13')).toBe(1); // Monday
-    expect(weekdayOf('2025-10-18')).toBe(6); // Saturday
   });
 });

@@ -58,11 +58,7 @@ export const linkSchema = z.object({
   url: urlOrPathSchema,
 });
 
-export interface Link {
-  kind: LinkKind;
-  label: string;
-  url: string;
-}
+export type Link = z.infer<typeof linkSchema>;
 
 /**
  * Optional future task tracking (read-only backlog/in-progress/done).
@@ -75,20 +71,9 @@ export const taskSchema = z.object({
   updatedAt: z.coerce.date().optional(),
 });
 
-export interface Task {
-  title: string;
-  status: TaskStatus;
-  createdAt?: Date | undefined;
-  updatedAt?: Date | undefined;
-}
+export type Task = z.infer<typeof taskSchema>;
 
 export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-
-export const slugSchema = z
-  .string()
-  .min(1)
-  .max(100)
-  .regex(SLUG_PATTERN, 'Slug must be lowercase letters, digits, and single hyphens');
 
 /** One project Markdown file with YAML frontmatter; body reserved for a future README. */
 export const projectDataSchema = z.object({
@@ -117,23 +102,7 @@ export const projectDataSchema = z.object({
   detailReady: z.boolean().default(false),
 });
 
-export interface ProjectData {
-  title: string;
-  summary: string;
-  category: Category;
-  technologies: string[];
-  publication: PublicationStatus;
-  lifecycle: LifecycleStatus;
-  featured: boolean;
-  featuredOrder?: number | undefined;
-  sortOrder: number;
-  updatedAt: Date;
-  links: Link[];
-  repository?: string | undefined;
-  supportedOutcome?: string | undefined;
-  tasks: Task[];
-  detailReady: boolean;
-}
+export type ProjectData = z.infer<typeof projectDataSchema>;
 
 export const researchDataSchema = z.object({
   title: z.string().min(1).max(200),
@@ -150,19 +119,7 @@ export const researchDataSchema = z.object({
   publication: z.enum(PUBLICATION_STATUSES).default('draft'),
 });
 
-export interface ResearchData {
-  title: string;
-  authors: string[];
-  year: number;
-  venue?: string | undefined;
-  status: ResearchStatus;
-  doi?: string | undefined;
-  paperUrl?: string | undefined;
-  codeUrl?: string | undefined;
-  projectSlug?: string | undefined;
-  summary?: string | undefined;
-  publication: PublicationStatus;
-}
+export type ResearchData = z.infer<typeof researchDataSchema>;
 
 export const experienceDataSchema = z
   .object({
@@ -186,17 +143,7 @@ export const experienceDataSchema = z
     }
   });
 
-export interface ExperienceData {
-  kind: ExperienceKind;
-  organization: string;
-  title: string;
-  location?: string | undefined;
-  startDate: Date;
-  endDate?: Date | undefined;
-  summary: string[];
-  links: Link[];
-  publication: PublicationStatus;
-}
+export type ExperienceData = z.infer<typeof experienceDataSchema>;
 
 export const profileDataSchema = z.object({
   name: z.string().min(1).max(80),
@@ -224,17 +171,3 @@ export const profileDataSchema = z.object({
   /** Two or three interests rendered in the Overview README panel. */
   readmeInterests: z.array(z.string().min(1).max(120)).min(1).max(3),
 });
-
-export interface ProfileData {
-  name: string;
-  username: string;
-  headline: string;
-  bio: string[];
-  location?: string | undefined;
-  email?: string | undefined;
-  cvFile?: string | undefined;
-  links: Link[];
-  affiliations: { label: string; url: string | undefined }[];
-  readmeIntro: string;
-  readmeInterests: string[];
-}

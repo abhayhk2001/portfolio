@@ -142,44 +142,6 @@ export function selectPublishedExperience(entries: ExperienceEntryLike[]): Exper
 }
 
 /**
- * Search + category filter semantics for the Projects view. AND logic:
- * a card matches when its title/summary/technologies contain the (case
- * insensitive) query AND its category matches the selected category.
- * Mirrored by the client-side enhancement script.
- */
-export function projectMatches(
-  project: ProjectView,
-  query: string,
-  category: string,
-): boolean {
-  const q = query.trim().toLowerCase();
-  if (q.length > 0) {
-    const haystack = [project.title, project.summary, ...project.technologies]
-      .join(' ')
-      .toLowerCase();
-    if (!haystack.includes(q)) return false;
-  }
-  if (category !== '') {
-    if (project.category !== category) return false;
-  }
-  return true;
-}
-
-export function filterProjects(
-  projects: ProjectView[],
-  query: string,
-  category: string,
-): ProjectView[] {
-  return projects.filter((project) => projectMatches(project, query, category));
-}
-
-/** Distinct categories across a published listing, in a fixed display order. */
-export function collectCategories(projects: ProjectView[], order: Category[]): Category[] {
-  const present = new Set(projects.map((project) => project.category));
-  return order.filter((category) => present.has(category));
-}
-
-/**
  * The best available real artifact for a project title link, by kind
  * priority. Returns undefined when the project has no evidence links;
  * the title then renders as plain text (no fabricated destination).

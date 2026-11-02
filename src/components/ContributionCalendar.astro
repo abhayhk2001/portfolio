@@ -8,6 +8,7 @@
  * shows an honest absence note. Disabled (the default): absence note.
  */
 import { buildCalendarWeeks, buildMonthLabels } from '../lib/github/calendar';
+import { CONTRIBUTION_LEVELS } from '../lib/github/snapshot-schema';
 import { loadSnapshot } from '../lib/github/snapshot-store';
 import { resolveGitHubEnabled, siteConfig } from '../site.config';
 import type { PresentationMode } from '../site.config';
@@ -22,11 +23,6 @@ const snapshot = mode === 'content' && githubEnabled ? loadSnapshot() : undefine
 const contributions = snapshot?.contributions;
 const weeks = contributions !== undefined ? buildCalendarWeeks(contributions.days) : [];
 const monthLabels = buildMonthLabels(weeks);
-const levelCounts = [0, 0, 0, 0, 0];
-for (const day of contributions?.days ?? []) {
-  const slot = levelCounts[day.level];
-  if (slot !== undefined) levelCounts[day.level] = slot + 1;
-}
 const ariaLabel =
   contributions !== undefined
     ? `GitHub contribution graph, ${contributions.total} contributions from ${contributions.period.from} to ${contributions.period.to}`
@@ -84,7 +80,7 @@ const ariaLabel =
         </div>
         <p class="calendar__legend">
           <span>Less</span>
-          {levelCounts.map((_, level) => (
+          {CONTRIBUTION_LEVELS.map((level) => (
             <span
               class={`calendar__day calendar__day--level-${level}`}
               aria-hidden="true"

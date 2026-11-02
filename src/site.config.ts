@@ -67,31 +67,29 @@ export const siteConfig: SiteConfig = {
  * test-only override used by the fixture integration tests; the canonical
  * switch is the `presentationMode` value above (see docs/content-authoring.md).
  */
-export function resolvePresentationMode(
-  env: { SITE_PRESENTATION_MODE?: string } = process.env,
-): PresentationMode {
-  const override = env.SITE_PRESENTATION_MODE;
+export function resolvePresentationMode(): PresentationMode {
+  const override = process.env.SITE_PRESENTATION_MODE;
   if (override === 'skeleton' || override === 'content') return override;
   return siteConfig.presentationMode;
 }
 
 /** Resolve the effective base path. `ASTRO_BASE` is a test-only override. */
-export function resolveBase(env: { ASTRO_BASE?: string } = process.env): string {
-  const override = env.ASTRO_BASE;
+export function resolveBase(): string {
+  const override = process.env.ASTRO_BASE;
   if (override !== undefined) return override;
   return siteConfig.deployment.base;
 }
 
 /** Resolve the effective output directory. `ASTRO_OUT_DIR` is a test-only override. */
-export function resolveOutDir(env: { ASTRO_OUT_DIR?: string } = process.env): string {
-  const override = env.ASTRO_OUT_DIR;
+export function resolveOutDir(): string {
+  const override = process.env.ASTRO_OUT_DIR;
   if (override !== undefined) return override;
   return 'dist';
 }
 
 /** Resolve the effective GitHub toggle. `SITE_GITHUB_ENABLED` is a test-only override. */
-export function resolveGitHubEnabled(env: { SITE_GITHUB_ENABLED?: string } = process.env): boolean {
-  const override = env.SITE_GITHUB_ENABLED;
+export function resolveGitHubEnabled(): boolean {
+  const override = process.env.SITE_GITHUB_ENABLED;
   if (override === 'true') return true;
   if (override === 'false') return false;
   return siteConfig.github.enabled;

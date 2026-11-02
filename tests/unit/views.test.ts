@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  collectCategories,
-  filterProjects,
   primaryLink,
   selectFeatured,
   selectPublishedExperience,
@@ -9,7 +7,6 @@ import {
   selectPublishedResearch,
   sortProjects,
   type ProjectEntryLike,
-  type ProjectView,
 } from '../../src/lib/content/views';
 
 function entry(
@@ -18,7 +15,6 @@ function entry(
 ): ProjectEntryLike {
   return {
     slug,
-    filePath: '/src/content/projects/fixture.md',
     data: {
       title: `Title ${slug}`,
       summary: `Summary for ${slug}`,
@@ -73,51 +69,6 @@ describe('selectFeatured', () => {
       ]),
     ]);
     expect(featured.map((project) => project.slug)).toEqual(['second', 'first']);
-  });
-});
-
-describe('filterProjects (search + category, AND)', () => {
-  const projects: ProjectView[] = selectPublishedProjects([
-    entry('alpha', {
-      category: 'research',
-      title: 'Alpha system',
-      summary: 'Uses PyTorch for biomarker prediction',
-      technologies: ['Python', 'PyTorch'],
-    }),
-    entry('beta', {
-      category: 'software',
-      title: 'Beta site',
-      summary: 'A website built with Astro',
-      technologies: ['TypeScript'],
-    }),
-  ]);
-
-  it('matches title, summary, and technologies case-insensitively', () => {
-    expect(filterProjects(projects, 'pytorch', '').map((p) => p.slug)).toEqual(['alpha']);
-    expect(filterProjects(projects, 'ASTRO', '').map((p) => p.slug)).toEqual(['beta']);
-    expect(filterProjects(projects, 'beta site', '').map((p) => p.slug)).toEqual(['beta']);
-  });
-
-  it('combines category and search with AND', () => {
-    expect(filterProjects(projects, 'pytorch', 'research').map((p) => p.slug)).toEqual(['alpha']);
-    expect(filterProjects(projects, 'pytorch', 'software')).toEqual([]);
-  });
-
-  it('returns everything for an empty query and category', () => {
-    expect(filterProjects(projects, '', '')).toHaveLength(2);
-  });
-});
-
-describe('collectCategories', () => {
-  it('returns only present categories in display order', () => {
-    const projects: ProjectView[] = selectPublishedProjects([
-      entry('a', { category: 'systems' }),
-      entry('b', { category: 'research' }),
-    ]);
-    expect(collectCategories(projects, ['research', 'systems', 'software', 'data'])).toEqual([
-      'research',
-      'systems',
-    ]);
   });
 });
 

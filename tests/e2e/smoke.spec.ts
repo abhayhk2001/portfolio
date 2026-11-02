@@ -166,7 +166,7 @@ test.describe('responsive composition', () => {
     });
   }
 
-  test('calendar scrolls locally instead of widening the page at 360px', async ({ page }) => {
+  test('calendar does not widen the page at 360px', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 900 });
     await page.goto('/');
     const pageOverflow = await page.evaluate(

@@ -91,7 +91,7 @@ describe('experienceDataSchema', () => {
 });
 
 describe('researchDataSchema', () => {
-  it('rejects submitted equated with published only via the enum, not silently', () => {
+  it('accepts submitted and rejects statuses outside the enum', () => {
     const base = { title: 'Paper', authors: ['A'], year: 2026, status: 'published' };
     expect(researchDataSchema.safeParse({ ...base, status: 'submitted' }).success).toBe(true);
     expect(researchDataSchema.safeParse({ ...base, status: 'retracted' }).success).toBe(false);

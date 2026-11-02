@@ -87,10 +87,6 @@ export function resolveAssetPath(filePath: string, reference: string): string {
 /** Validate an authored asset reference: exists, allowed extension. */
 export function checkAssetReference(filePath: string, reference: string, field: string): string[] {
   const errors: string[] = [];
-  if (reference === undefined) return errors;
-  if (typeof reference !== 'string') {
-    return [`${filePath}: ${field} must be a string`];
-  }
   if (!reference.startsWith('./')) {
     return [`${filePath}: ${field} must be a relative path starting with "./"`];
   }

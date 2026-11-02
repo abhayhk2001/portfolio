@@ -12,15 +12,16 @@
  * `npm run content:validate` step, which scans the authored directory
  * regardless of publication state.
  */
-import { promises as fs } from 'node:fs';
+import { promises as fs, type Dirent } from 'node:fs';
 import { relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import type { Loader } from 'astro/loaders';
 
 /** Deliberately narrow frontmatter probe; full validation stays elsewhere. */
 const FRONTMATTER_PUBLICATION = /publication:\s*["']?([a-z-]+)["']?/;
 
 async function walk(dir: string, extension: string, out: string[]): Promise<void> {
-  let entries: string[] = [];
+  let entries: Dirent[] = [];
   try {
     entries = await fs.readdir(dir, { withFileTypes: true });
   } catch {
@@ -41,49 +42,23 @@ export interface PublishedLoaderOptions {
   base: string;
 }
 
-export function publishedGlob(options: PublishedLoaderOptions) {
+export function publishedGlob(options: PublishedLoaderOptions): Loader {
   return {
     name: 'published-glob-loader',
-    load: async ({
-      config,
-      store,
-      parseData,
-      generateDigest,
-      logger,
-      watcher,
-      entryTypes,
-    }: {
-      config: { root: URL };
-      store: {
-        keys(): Iterable<string>;
-        get(id: string): { digest?: string; filePath?: string } | undefined;
-        set(entry: {
-          id: string;
-          data: unknown;
-          body?: string;
-          filePath?: string;
-          digest: string;
-          deferredRender?: boolean;
-        }): void;
-        delete(id: string): void;
+    load: async (context) => {
+      const { config, store, parseData, generateDigest, logger, watcher } = context;
+      // Astro passes this to loaders at runtime but leaves it out of the public LoaderContext.
+      const { entryTypes } = context as unknown as {
+        entryTypes: Map<
+          string,
+          {
+            getEntryInfo(input: {
+              contents: string;
+              fileUrl: URL;
+            }): Promise<{ body: string; data: Record<string, unknown> }>;
+          }
+        >;
       };
-      parseData(input: { id: string; data: unknown; filePath: string }): Promise<unknown>;
-      generateDigest(contents: string): string;
-      logger: { warn(message: string): void };
-      watcher?: {
-        add(path: string): void;
-        on(event: 'change' | 'add' | 'unlink', callback: () => void): void;
-      };
-      entryTypes: Map<
-        string,
-        {
-          getEntryInfo(input: {
-            contents: string;
-            fileUrl: URL;
-          }): Promise<{ body: string; data: unknown }>;
-        }
-      >;
-    }) => {
       const baseUrl = new URL(options.base, config.root);
       if (!baseUrl.pathname.endsWith('/')) baseUrl.pathname = `${baseUrl.pathname}/`;
       const rootPath = fileURLToPath(config.root);
@@ -105,7 +80,7 @@ export function publishedGlob(options: PublishedLoaderOptions) {
 
         // Editorial gate: only published records reach the content store.
         const publication = FRONTMATTER_PUBLICATION.exec(contents)?.[1];
-        
+
         if (publication !== 'published') {
           store.delete(id);
           return;

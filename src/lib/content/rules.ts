@@ -2,7 +2,7 @@
  * Cross-record content rules, shared by the offline `content:validate`
  * script and the build-time view projection. Pure functions only.
  */
-import type { PublicationStatus } from './schemas';
+import { SLUG_PATTERN, type PublicationStatus } from './schemas';
 
 export interface RuleProject {
   slug: string;
@@ -80,10 +80,9 @@ export function checkProjectReferences(
 
 /** Slug format is validated by the schema; scripts re-check file-derived slugs. */
 export function checkSlugFormat(slugs: string[]): string[] {
-  const pattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
   const errors: string[] = [];
   for (const slug of slugs) {
-    if (!pattern.test(slug)) {
+    if (!SLUG_PATTERN.test(slug)) {
       errors.push(
         `slug "${slug}" is invalid: use lowercase letters, digits, and single hyphens (a-z0-9-)`,
       );

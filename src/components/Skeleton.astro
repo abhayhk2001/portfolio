@@ -5,15 +5,14 @@
  * to simulate loading state.
  */
 interface Props {
-  kind: 'line' | 'bar' | 'pill' | 'circle' | 'card' | 'badge';
-  class?: string;
+  kind: 'line' | 'bar' | 'pill' | 'circle' | 'card';
   style?: string;
 }
 
-const { kind, class: className, style } = Astro.props;
+const { kind, style } = Astro.props;
 ---
 <span
   aria-hidden="true"
-  class:list={['placeholder', `placeholder--${kind}`, className]}
+  class={`placeholder placeholder--${kind}`}
   style={style}
 ></span>
