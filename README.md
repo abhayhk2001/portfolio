@@ -35,8 +35,8 @@ export `SITE_PRESENTATION_MODE=content` after copying templates from
 | `npm run preview`                | Serve the built `./dist`                                                       |
 | `npm run check`                   | `astro check` (Astro + TS) and `tsc` for the scripts package                    |
 | `npm test`                       | Unit tests (Vitest)                                                            |
-| `npm run test:integration`        | Fixture-driven integration builds against the real Astro build                 |
-| `npm run test:e2e`               | Playwright browser checks (builds a content fixture into `./dist` first)      |
+| `npm run test:integration`        | Fixture-driven builds against the real Astro build. **Deletes `src/content` and the GitHub snapshot without restoring them** |
+| `npm run test:e2e`               | Playwright browser checks (temporarily swaps in a content fixture; run `npx playwright install` first) |
 | `npm run content:validate`        | File-based validation of every authored Markdown and YAML file                 |
 | `npm run project:new -- <slug>`  | Create a new project Markdown file from the template                           |
 | `npm run github:sync`             | Fetch a sanitized GitHub snapshot to `src/data/github-snapshot.json`           |
@@ -60,10 +60,10 @@ export `SITE_PRESENTATION_MODE=content` after copying templates from
   never performs network access regardless of `github.enabled`. Running
   `npm run github:sync` is an explicit command that produces a
   sanitized, allowlisted snapshot for the contribution calendar and
-  verified repository metrics on the project cards.
-- **CI** (`.github/workflows/ci.yml`) runs the type check, content
-  validation, unit tests, fixture integration tests, and a production
-  build on every push and pull request. **Deploy**
+  repository metrics on the project cards.
+- **CI** (`.github/workflows/ci.yml`) runs the type check, unit tests,
+  fixture integration tests, and a production build (which validates
+  content) on pushes to `main` and on pull requests. **Deploy**
   (`.github/workflows/deploy.yml`) is gated to `workflow_dispatch` until
   the destination repository and base path are confirmed.
 
@@ -84,10 +84,13 @@ Pages setup. The short version:
 
 ## Verification
 
-`docs/verification.md` records the actual results from the
-skeleton/content modes, unit, integration, and end-to-end suites, plus
-the manual checks that ran and any that were not available in this
-environment (e.g. GitHub Pages deployment itself).
+`docs/verification.md` records results from the skeleton and content modes
+and the test suites, plus the manual checks that have and have not been run.
+
+## Limitations
+
+- A profile with a `cvFile` fails `npm run content:validate`, and so `npm run build`, because the asset check does not allow `.pdf`.
+- GitHub Pages deployment and a live `npm run github:sync` have not been run.
 
 ## Security note
 
@@ -98,4 +101,4 @@ you do not want public.
 
 ## License
 
-Source code: MIT. Octicons (used as inline SVG): MIT, © GitHub, Inc.
+MIT; see [LICENSE](LICENSE). Octicons (used as inline SVG): MIT, © GitHub, Inc.

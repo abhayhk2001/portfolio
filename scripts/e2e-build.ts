@@ -1,7 +1,7 @@
 /**
  * E2E preparation: builds a content-mode fixture build into ./dist so the
  * Playwright suite can exercise real content rendering, the project filter,
- * and the contribution calendar against `astro preview`.
+ * and the contribution calendar against `scripts/serve-dist.mjs`.
  *
  * Authored content is backed up and restored (with a skeleton rebuild) by
  * tests/e2e/teardown.ts.

@@ -50,11 +50,9 @@ These choices are intentional; do not "simplify" past them.
   `src/content-skeleton/`, not from `src/content/`.** That keeps
   authored files — and every asset they reference — completely out of
   the build graph (no validation, no processing, no emission). The
-  `src/content/` directories exist in the repository only to host the
-  `.gitkeep` markers; the real `src/content/profile/profile.yaml` is
-  invalid in skeleton mode and would fail the `file()` loader. Do not
-  move authored content into `src/content/` while the shipped state
-  is skeleton.
+  `src/content/` directories hold authored content and are ignored in
+  skeleton mode; `.gitkeep` markers keep them in the repository, and
+  `npm run project:new` needs them.
 - **The projects collection uses `publishedGlob` (a tiny custom loader
   in `src/lib/content/published-loader.ts`), not the built-in `glob`
   loader.** Drafts and archived records must never enter the content
@@ -71,10 +69,8 @@ These choices are intentional; do not "simplify" past them.
   authored assets out of the build graph entirely.
 - **`import.meta.glob` only supports inline string literals in Astro
   7 / Vite 8.** A pattern stored in a `const` variable produces an
-  empty map. This bit `src/lib/content/asset-map.ts` during
-  implementation; the codebase dropped that module in favour of
-  Astro's native `image()` schema. Do not reintroduce `import.meta.glob`
-  with a `const` pattern.
+  empty map. Assets go through Astro's native `image()` schema. Do not
+  use `import.meta.glob` with a `const` pattern.
 
 ## Editorial rules
 
@@ -119,7 +115,6 @@ src/
       rules.ts                cross-record rules (pure)
       views.ts                public view-model projection (pure)
       load.ts                 build-time content bundle (astro:content only)
-      asset-map.ts            (intentionally empty — removed)
       published-loader.ts     custom loader: only published projects reach the store
       cv-files.ts             on-demand resolution of profile CV
     github/
@@ -128,11 +123,10 @@ src/
       calendar.ts
       repo-join.ts
       snapshot-store.ts
-content-skeleton/            empty placeholder directories for skeleton mode
+src/content-skeleton/        placeholder collections for skeleton mode
 templates/                   blank authoring templates (outside collection discovery)
 scripts/                     content:validate, project:new, github:sync, e2e-build, serve-dist
 tests/                       unit, integration, e2e
-public/                      static, never receives authored content
 ```
 
 ## Commits

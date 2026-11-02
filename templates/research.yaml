@@ -2,7 +2,7 @@
 # Copy this template, rename the file, and fill in the fields.
 
 title: ""
-authors: []          # full author list, e.g. ["A. H. Kashyap", "..."]
+authors: []          # full author list, e.g. ["J. Doe", "..."]
 year: 2026
 # venue: ""          # conference/journal name, if applicable
 status: in-progress  # published | accepted | submitted | preprint | in-progress

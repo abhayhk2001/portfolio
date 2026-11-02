@@ -10,10 +10,10 @@ The site is built for two possible destinations. Pick one:
 
 | Destination                        | `deployment.base` in `src/site.config.ts` |
 |-------------------------------------|---------------------------------------------|
-| User-site repository `abhayhk2001.github.io` | `""` (empty string) — root          |
+| User-site repository `<owner>.github.io` | `""` (empty string) — root              |
 | Project repository (any name)      | `"/<repository-name>/"` — repo subpath      |
 
-`deployment.origin` should remain `https://abhayhk2001.github.io` for
+`deployment.origin` should remain `https://<owner>.github.io` for
 both cases. The `<link rel="canonical">` element on each page is built
 from this origin plus `Astro.url.pathname`, so it stays correct after the
 base is changed.
@@ -59,8 +59,8 @@ This is the safest default until the destination repository is confirmed.
    to **GitHub Actions**. The environment name (`github-pages`) in the
    workflow must match the environment you create (or be auto-created
    with the appropriate allowlist).
-5. Trigger the first deploy manually from the Actions tab to confirm the
-   URL, then enable automatic deploys by pushing the change.
+5. Trigger a deploy manually from the Actions tab to confirm the URL. Pushes
+   to `main` deploy automatically from then on.
 
 ### Required GitHub repository settings
 
@@ -79,8 +79,9 @@ This is the safest default until the destination repository is confirmed.
 - The integration rebuilds a clean `dist/` every time and uploads it as
   a Pages artifact. There is no local "Pages" branch to manage.
 - The build never touches `GITHUB_TOKEN`. If you later want a
-  scheduled GitHub sync, add a secret named `GITHUB_TOKEN` (read-only)
-  and a job that runs `npm run github:sync` followed by `npm run build`
+  scheduled GitHub sync, add a read-only token as a secret. GitHub rejects
+  secret names starting with `GITHUB_`, so choose another name, expose it to
+  the job as `GITHUB_TOKEN`, and add a job that runs `npm run github:sync` followed by `npm run build`
   on a schedule; that workflow should not be the deploy workflow.
 
 ## Building locally to verify

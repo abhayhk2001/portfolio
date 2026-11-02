@@ -84,7 +84,7 @@ in `publication: "draft"`.
 | `title`         | yes              | string (1–80 chars)                                          |
 | `summary`       | yes              | string (1–240 chars; ~25–45 words reads well)                |
 | `category`      | yes              | one of `software`, `systems`, `research`, `data`              |
-| `technologies`  | yes (for publish)| array of 1–3 strings, each ≤ 24 chars                       |
+| `technologies`  | yes              | array of up to 3 strings, each ≤ 24 chars; publishing needs at least one |
 | `publication`   | default `draft`  | `draft` (hidden), `published`, `archived`                   |
 | `lifecycle`     | default `planned`| `planned`, `active`, `paused`, `completed`                  |
 | `featured`      | default `false`  | boolean; show on the Overview "Pinned work" section         |
@@ -100,8 +100,7 @@ in `publication: "draft"`.
 | `detailReady`   | default `false`  | reserved for the future README detail route                  |
 
 `links[].kind` is one of `code`, `paper`, `demo`, `site`, `docs`,
-`github`, `linkedin`, `other`. The `url` is either an absolute `https://...`
-URL or a site-relative path starting with `/`. To set the title link, the
+`github`, `linkedin`, `other`. The `url` is either an absolute URL or a site-relative path starting with `/`. To set the title link, the
 site uses the highest-priority link (code > paper > demo > site > docs >
 github > linkedin > other); with no links the title renders as plain text
 (no fabricated destination).
@@ -163,15 +162,14 @@ One record per file in `src/content/research/`. Frontmatter:
 | `venue`      | optional string (journal / conference)                               |
 | `status`     | `published`, `accepted`, `submitted`, `preprint`, `in-progress`      |
 | `doi`        | optional string                                                      |
-| `paperUrl`   | optional https URL                                                    |
-| `codeUrl`    | optional https URL                                                    |
+| `paperUrl`   | optional URL                                                          |
+| `codeUrl`    | optional URL                                                          |
 | `projectSlug`| optional — must match an existing project file (any publication)      |
 | `summary`    | optional short summary (1–2 sentences)                               |
 | `publication`| default `draft` — `published` makes the record appear                  |
 
-Drafts, archived and `in-progress` records are never rendered in either
-list. If a research entry references a project, the Overview project card
-links to the published listing. The build fails when a `projectSlug`
+Draft and archived records are never rendered. Published `in-progress`
+records are. The build fails when a `projectSlug`
 references a project that does not exist.
 
 ## Experience
@@ -200,7 +198,7 @@ is validated (`endDate` must not be before `startDate`).
 | Field           | Notes                                                                  |
 |-----------------|------------------------------------------------------------------------|
 | `name`          | shown in the sidebar, the document title, and the Overview "name / portfolio" |
-| `username`      | shown in the header in content mode (e.g. `abhayhk2001 / portfolio`)   |
+| `username`      | shown in the header in content mode (e.g. `octocat / portfolio`)   |
 | `headline`      | one line under the username                                            |
 | `bio`           | 2–3 lines shown in the sidebar                                         |
 | `location`      | optional, shown with a location icon in the sidebar                    |
@@ -226,8 +224,9 @@ and the public contribution calendar for `github.username`, validates both
 with the strict allowlist in `src/lib/github/snapshot-schema.ts`, and
 writes the result atomically to `src/data/github-snapshot.json`. The
 build reads this file in content mode and renders the calendar plus
-verified repository metrics on the project cards. Skeleton mode and any
-disabled state render an honest absence note instead.
+verified repository metrics on the project cards. Skeleton mode shows a
+decorative placeholder, and a disabled or missing snapshot shows an absence
+note.
 
 The GitHub adapter is **disabled by default**. The build never performs
 network access regardless of `github.enabled`. Synchronization is an

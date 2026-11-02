@@ -1,7 +1,7 @@
 /**
  * Sanitizers for raw GitHub API responses. Everything that is not an
  * approved public field is dropped here; these functions are pure and
- * unit-tested with recorded fixtures (no network in tests).
+ * unit-tested with hand-written fixtures (no network in tests).
  *
  * Failures throw `SanitizeError` — the caller keeps the last good
  * snapshot and never substitutes fabricated values.

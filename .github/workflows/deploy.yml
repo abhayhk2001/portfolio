@@ -6,7 +6,7 @@ name: Deploy to GitHub Pages
 # path are confirmed — see docs/deployment.md. To enable automatic
 # deployment, uncomment the `push` block below AND verify that
 # `src/site.config.ts` `deployment.base` is set correctly for the target
-# repository (root for abhayhk2001.github.io, or "/<repo>/" for a
+# repository (root for <owner>.github.io, or "/<repo>/" for a
 # project repository).
 on:
   workflow_dispatch:

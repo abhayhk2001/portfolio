@@ -12,8 +12,7 @@ export type ContributionLevel = (typeof CONTRIBUTION_LEVELS)[number];
 
 /**
  * GitHub-like activity level bands. These are a presentation mapping
- * assumption, documented in docs/content-authoring.md: the raw daily
- * counts are preserved in the snapshot and in the daily data table.
+ * assumption: the raw daily counts are preserved in the snapshot and in the daily data table.
  */
 export function levelForCount(count: number): ContributionLevel {
   if (count <= 0) return 0;

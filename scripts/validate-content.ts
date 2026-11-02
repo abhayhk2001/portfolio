@@ -61,7 +61,7 @@ function formatIssue(issue: z.core.$ZodIssue): string {
 const errors: string[] = [];
 const counts = { projects: 0, research: 0, experience: 0, profile: 0 };
 
-// --- Projects -------------------------------------------------------------
+// Projects
 const projectFiles = listProjectFiles();
 counts.projects = projectFiles.length;
 
@@ -96,7 +96,7 @@ for (const file of projectFiles) {
 
 errors.push(...checkSlugFormat(projectFiles.map((file) => file.slug)));
 
-// --- Research --------------------------------------------------------------
+// Research
 const researchFiles = listYamlRecords(RESEARCH_DIR);
 counts.research = researchFiles.length;
 const ruleResearch: { slug: string; projectSlug?: string | undefined }[] = [];
@@ -111,7 +111,7 @@ for (const file of researchFiles) {
   ruleResearch.push({ slug: file.slug, projectSlug: parsed.data.projectSlug });
 }
 
-// --- Experience -------------------------------------------------------------
+// Experience
 const experienceFiles = listYamlRecords(EXPERIENCE_DIR);
 counts.experience = experienceFiles.length;
 for (const file of experienceFiles) {
@@ -123,8 +123,8 @@ for (const file of experienceFiles) {
   }
 }
 
-// --- Profile -----------------------------------------------------------------
-// The profile record is optional: content mode renders an honest empty
+// Profile
+// The profile record is optional: content mode renders an empty
 // sidebar when it is absent.
 const profile = readProfile();
 if (profile !== undefined) {
@@ -144,12 +144,12 @@ if (profile !== undefined) {
   }
 }
 
-// --- Cross-record rules -------------------------------------------------------
+// Cross-record rules
 errors.push(...checkFeaturedRules(ruleProjects));
 errors.push(...checkProjectReferences(ruleProjects, ruleResearch));
 errors.push(...checkPublishReadiness(ruleProjects));
 
-// --- Report --------------------------------------------------------------------
+// Report
 if (errors.length > 0) {
   console.error(`Content validation failed with ${errors.length} error(s):`);
   for (const error of errors) console.error(`  - ${error}`);

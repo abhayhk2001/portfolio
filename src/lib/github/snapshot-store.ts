@@ -1,8 +1,8 @@
 /**
- * Build-time snapshot access. Reads the tracked sanitized snapshot from
+ * Build-time snapshot access. Reads the sanitized snapshot from
  * src/data/github-snapshot.json, strictly validating it. Any problem
  * (missing file, malformed JSON, failed validation) yields `undefined`,
- * which the UI renders as an honest absence — never as zero activity.
+ * which the UI renders as an absence note — never as zero activity.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';

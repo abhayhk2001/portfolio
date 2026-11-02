@@ -2,6 +2,8 @@
   "name": "portfolio",
   "version": "0.1.0",
   "private": true,
+  "description": "A static GitHub-style profile portfolio built with Astro.",
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=22.22.0"

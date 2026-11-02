@@ -3,7 +3,7 @@
 
 name: ""
 username: ""
-headline: ""          # current program / role, e.g. "MCS student at UIUC"
+headline: ""          # current program / role, e.g. "CS student at Example University"
 bio:                  # 2–3 concise lines shown in the sidebar
   - ""
   - ""

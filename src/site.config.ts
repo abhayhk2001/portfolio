@@ -1,6 +1,6 @@
 /**
  * Site configuration — the single source of truth for presentation mode,
- * future GitHub integration, and deployment (base path / origin) settings.
+ * GitHub integration, and deployment (base path / origin) settings.
  *
  * This file is imported by both `astro.config.mts` (build) and application
  * code, so keep it free of any Astro-specific imports.
@@ -12,8 +12,8 @@ export interface GitHubConfig {
   /** Master switch. The adapter is prepared but disabled by default. */
   enabled: boolean;
   /**
-   * GitHub username used for future snapshot synchronization.
-   * Stored as configuration only; never rendered in skeleton mode.
+   * GitHub username used for snapshot synchronization and the profile link.
+   * Never rendered in skeleton mode.
    */
   username: string;
   /**
