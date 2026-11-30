@@ -60,8 +60,12 @@ function run(bin: string, args: string[], env: Record<string, string>): RunResul
   }
 }
 
+/**
+ * Build with the root base unless a scenario sets ASTRO_BASE itself, so the
+ * assertions do not depend on the deployment base in src/site.config.ts.
+ */
 export function runAstroBuild(env: Record<string, string> = {}): RunResult {
-  return run(ASTRO_BIN, ['build'], env);
+  return run(ASTRO_BIN, ['build'], { ASTRO_BASE: '', ...env });
 }
 
 export function runContentValidate(): RunResult {

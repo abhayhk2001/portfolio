@@ -27,6 +27,8 @@ const env: Record<string, string> = {
   ...Object.fromEntries(Object.entries(process.env).filter(([, value]) => value !== undefined) as [string, string][]),
   SITE_PRESENTATION_MODE: 'content',
   SITE_GITHUB_ENABLED: 'true',
+  // serve-dist.mjs serves dist/ at the root, independent of the deployment base.
+  ASTRO_BASE: '',
 };
 delete env.BASE_URL;
 delete env.SSR;
