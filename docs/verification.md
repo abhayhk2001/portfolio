@@ -13,7 +13,7 @@ deployment credentials, no network access from the build.
 |----------------------------------------------|------------------|----------------------------------------------------------------------|
 | `npm run check`                              | **0 errors**     | `astro check` + `tsc --noEmit -p tsconfig.scripts.json`              |
 | `npm test` (unit, vitest)                    | **74 / 74 pass** | URL base, rules, views, snapshot schema, sanitizers, calendar, schemas, sync-core |
-| `npm run test:integration` (vitest)          | **15 / 15 pass** | Fixture-driven Astro builds across all acceptance categories         |
+| `npm run test:integration` (vitest)          | **16 / 16 pass** | Fixture-driven Astro builds across all acceptance categories         |
 | `npm run test:e2e` (Playwright, chromium)   | **16 / 16 pass** | Browser smoke tests against the content-mode fixture build           |
 | `npm run build`                              | **succeeds**     | `content:validate` + `astro sync --force` + `astro build`              |
 | Skeleton `dist/` size                        | **68 KB total**  | See detailed breakdown below                                       |
@@ -160,10 +160,3 @@ exercise the full acceptance matrix.
 - **Real `npm run github:sync` against `api.github.com`.** Only the
   sanitizers are unit-tested; the sync script's fetch and retry path has
   no test, and a live network call has not been made.
-
-## Known failure
-
-`npm run content:validate` rejects any profile with a `cvFile`, because the
-asset check does not allow `.pdf`. This includes the valid `content`
-fixture; the tests build that fixture with `astro build` directly, so they
-do not catch it.

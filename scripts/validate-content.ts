@@ -26,6 +26,7 @@ import {
   EXPERIENCE_DIR,
   RESEARCH_DIR,
   checkAssetReference,
+  DOCUMENT_EXTENSIONS,
   listProjectFiles,
   listYamlRecords,
   readProfile,
@@ -139,7 +140,7 @@ if (profile !== undefined) {
       errors.push(...checkAssetReference(profile.filePath, parsed.data.avatar, 'avatar'));
     }
     if (parsed.data.cvFile !== undefined) {
-      errors.push(...checkAssetReference(profile.filePath, parsed.data.cvFile, 'cvFile'));
+      errors.push(...checkAssetReference(profile.filePath, parsed.data.cvFile, 'cvFile', DOCUMENT_EXTENSIONS));
     }
   }
 }

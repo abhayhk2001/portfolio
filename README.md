@@ -91,7 +91,6 @@ and the test suites, plus the manual checks that have and have not been run.
 
 ## Limitations
 
-- A profile with a `cvFile` fails `npm run content:validate`, and so `npm run build`, because the asset check does not allow `.pdf`.
 - GitHub Pages deployment and a live `npm run github:sync` have not been run.
 
 ## Security note

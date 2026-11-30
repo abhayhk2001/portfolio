@@ -276,6 +276,14 @@ describe('content mode with synthetic fixtures', () => {
   });
 });
 
+describe('content validation success', () => {
+  it('accepts the valid content fixture, including a profile cvFile PDF', () => {
+    copyFixtureContent('content');
+    const result = runContentValidate();
+    expect(result.ok, result.stdout).toBe(true);
+  });
+});
+
 describe('content validation failures', () => {
   const cases: { fixture: string; fragment: string }[] = [
     { fixture: 'invalid/dup-featured-order', fragment: 'duplicates' },

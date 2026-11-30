@@ -14,6 +14,8 @@ export const EXPERIENCE_DIR = join(CONTENT_ROOT, 'experience');
 export const PROFILE_FILE = join(CONTENT_ROOT, 'profile', 'profile.yaml');
 
 export const ASSET_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.avif', '.svg', '.gif']);
+/** Extensions allowed for document references (the profile `cvFile`). */
+export const DOCUMENT_EXTENSIONS = new Set(['.pdf']);
 
 export interface MarkdownFile {
   slug: string;
@@ -84,8 +86,17 @@ export function resolveAssetPath(filePath: string, reference: string): string {
   return resolve(dirname(filePath), reference);
 }
 
-/** Validate an authored asset reference: exists, allowed extension. */
-export function checkAssetReference(filePath: string, reference: string, field: string): string[] {
+/**
+ * Validate an authored asset reference: exists, allowed extension. Image
+ * fields use the default `ASSET_EXTENSIONS`; pass `DOCUMENT_EXTENSIONS` for
+ * document fields such as `cvFile`.
+ */
+export function checkAssetReference(
+  filePath: string,
+  reference: string,
+  field: string,
+  allowedExtensions: ReadonlySet<string> = ASSET_EXTENSIONS,
+): string[] {
   const errors: string[] = [];
   if (!reference.startsWith('./')) {
     return [`${filePath}: ${field} must be a relative path starting with "./"`];
@@ -95,7 +106,7 @@ export function checkAssetReference(filePath: string, reference: string, field: 
     errors.push(`${filePath}: ${field} references "${reference}" which does not exist`);
   } else {
     const extension = reference.slice(reference.lastIndexOf('.')).toLowerCase();
-    if (!ASSET_EXTENSIONS.has(extension)) {
+    if (!allowedExtensions.has(extension)) {
       errors.push(
         `${filePath}: ${field} references "${reference}" with unsupported extension "${extension}"`,
       );
