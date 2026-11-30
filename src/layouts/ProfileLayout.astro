@@ -25,6 +25,13 @@ const canonical =
   mode === 'content' && Astro.site !== undefined
     ? new URL(Astro.url.pathname, Astro.site).toString()
     : undefined;
+// Social preview metadata is emitted only alongside a canonical URL (content
+// mode). The image is generic and lives in public/, so it never carries
+// authored content.
+const socialImage =
+  canonical !== undefined && Astro.site !== undefined
+    ? new URL(siteUrl(base, 'og-image.png'), Astro.site).toString()
+    : undefined;
 ---
 <!doctype html>
 <html lang="en">
@@ -36,6 +43,21 @@ const canonical =
     <meta name="generator" content={Astro.generator} />
     {mode === 'skeleton' && <meta name="robots" content="noindex, nofollow" />}
     {canonical !== undefined && <link rel="canonical" href={canonical} />}
+    {
+      canonical !== undefined && socialImage !== undefined && (
+        <>
+          <meta property="og:type" content="website" />
+          <meta property="og:title" content={pageTitle} />
+          <meta property="og:description" content={description} />
+          <meta property="og:url" content={canonical} />
+          <meta property="og:image" content={socialImage} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content="Portfolio: projects, research and experience" />
+          <meta name="twitter:card" content="summary_large_image" />
+        </>
+      )
+    }
     <link rel="icon" type="image/svg+xml" href={siteUrl(base, 'favicon.svg')} />
     <meta name="theme-color" content="#0d1117" />
   </head>

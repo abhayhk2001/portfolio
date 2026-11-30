@@ -60,6 +60,7 @@ describe('skeleton mode', () => {
     expect(index).toContain('Skeleton preview');
     expect(index).toContain('<meta name="robots" content="noindex, nofollow">');
     expect(index).toContain('aria-hidden="true"');
+    expect(index).not.toContain('og:image');
     for (const marker of FIXTURE_MARKERS) {
       expect(index, `must not leak "${marker}"`).not.toContain(marker);
     }
@@ -119,6 +120,12 @@ describe('content mode with synthetic fixtures', () => {
     expect(experience).toContain('Fixture University');
 
     expect(index).toContain('<link rel="canonical" href="https://abhayhk2001.github.io/"');
+    expect(index).toContain('<meta property="og:url" content="https://abhayhk2001.github.io/">');
+    expect(index).toContain(
+      '<meta property="og:image" content="https://abhayhk2001.github.io/og-image.png">',
+    );
+    expect(index).toContain('<meta name="twitter:card" content="summary_large_image">');
+    expect(emittedImageFiles()).toContain('og-image.png');
 
     const robots = readDist('robots.txt');
     expect(robots).toContain('Allow: /');
@@ -187,11 +194,12 @@ describe('content mode with synthetic fixtures', () => {
     expect(second.ok, second.stdout).toBe(true);
     expect([...emittedImageFiles()].sort()).toEqual(withDraftCover);
 
-    // A content build containing ONLY draft records emits no assets at all.
+    // A content build containing ONLY draft records emits no authored
+    // assets: the only raster image is the generic social preview.
     copyFixtureContent('draft-only');
     const third = runAstroBuild({ SITE_PRESENTATION_MODE: 'content' });
     expect(third.ok, third.stdout).toBe(true);
-    expect(emittedImageFiles()).toEqual([]);
+    expect(emittedImageFiles()).toEqual(['og-image.png']);
     expect(emittedPdfFiles()).toEqual([]);
     expect(readDist('index.html')).not.toContain('Gamma Draft');
     expect(readDist('index.html')).not.toContain('Download CV');
@@ -241,6 +249,9 @@ describe('content mode with synthetic fixtures', () => {
       expect(index).toContain('href="/portfolio/"');
       expect(index).toContain(
         '<link rel="canonical" href="https://abhayhk2001.github.io/portfolio/"',
+      );
+      expect(index).toContain(
+        '<meta property="og:image" content="https://abhayhk2001.github.io/portfolio/og-image.png">',
       );
 
       const notFound = readDist('404.html', outDir);

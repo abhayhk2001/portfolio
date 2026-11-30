@@ -106,7 +106,9 @@ src/
   site.config.ts             presentationMode, github, deployment
   styles/global.css          design tokens + component styles
   layouts/ProfileLayout.astro
-  pages/                     /, /projects/, /research/, /experience/, 404, robots.txt, sitemap.xml
+  pages/                     /, /projects/, /research/, /experience/, 404, robots.txt, sitemap.xml,
+                             [name].png.ts (social preview, content mode only)
+  assets/og-image.{svg,png}  generic social preview image (source SVG + rendered PNG)
   components/                Header, ViewNav, Sidebar, ProjectCard, ProjectsFilter,
                              ContributionCalendar, etc.
   lib/

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0d1117"/>
+  <rect x="64" y="64" width="1072" height="502" rx="12" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+  <g transform="translate(128 196) scale(7.5)">
+    <rect width="32" height="32" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="0.27"/>
+    <path d="M10.5 10.5 6 16l4.5 5.5M21.5 10.5 26 16l-4.5 5.5M18.5 8l-5 16" stroke="#58a6ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+  <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+    <text x="432" y="300" font-size="76" font-weight="700" fill="#e6edf3">Portfolio</text>
+    <rect x="432" y="326" width="96" height="5" rx="2.5" fill="#f78166"/>
+    <text x="432" y="392" font-size="34" fill="#8b949e">Projects · Research · Experience</text>
+  </g>
+</svg>
