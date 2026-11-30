@@ -58,7 +58,7 @@ export const siteConfig: SiteConfig = {
   },
   deployment: {
     origin: 'https://abhayhk2001.github.io',
-    base: '',
+    base: '/portfolio/',
   },
 };
 
