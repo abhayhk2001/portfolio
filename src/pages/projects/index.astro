@@ -4,16 +4,11 @@ import ProjectCard from '../../components/ProjectCard.astro';
 import ProjectsFilter from '../../components/ProjectsFilter.astro';
 import Sidebar from '../../components/Sidebar.astro';
 import Skeleton from '../../components/Skeleton.astro';
-import { resolveCvUrl } from '../../lib/content/cv-files';
 import { loadContentBundle } from '../../lib/content/load';
 import { resolvePresentationMode } from '../../site.config';
 
 const mode = resolvePresentationMode();
 const bundle = await loadContentBundle();
-const cvUrl =
-  mode === 'content' && bundle.profile?.cvFile !== undefined
-    ? await resolveCvUrl(bundle.profile.cvFile)
-    : undefined;
 const PageHeading = mode === 'skeleton' ? 'h1' : 'h2';
 ---
 <ProfileLayout
@@ -24,7 +19,7 @@ const PageHeading = mode === 'skeleton' ? 'h1' : 'h2';
   profile={bundle.profile}
   projectCount={mode === 'content' ? bundle.projects.length : undefined}
 >
-  <Sidebar slot="sidebar" mode={mode} profile={bundle.profile} cvUrl={cvUrl} />
+  <Sidebar slot="sidebar" mode={mode} profile={bundle.profile} />
   <PageHeading class="page-title">Projects</PageHeading>
   {
     mode === 'content' ? (

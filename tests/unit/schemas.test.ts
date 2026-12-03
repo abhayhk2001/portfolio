@@ -77,16 +77,33 @@ describe('taskSchema', () => {
 });
 
 describe('experienceDataSchema', () => {
+  const base = {
+    kind: 'role',
+    organization: 'Org',
+    title: 'Role',
+    startDate: '2022-06-01',
+    summary: ['x'],
+  };
+
   it('rejects endDate before startDate', () => {
-    const result = experienceDataSchema.safeParse({
-      kind: 'role',
-      organization: 'Org',
-      title: 'Role',
-      startDate: '2022-06-01',
-      endDate: '2021-06-01',
-      summary: ['x'],
-    });
+    const result = experienceDataSchema.safeParse({ ...base, endDate: '2021-06-01' });
     expect(result.success).toBe(false);
+  });
+
+  it('validates dates within the optional role history', () => {
+    const role = { title: 'Intern', startDate: '2022-06-01' };
+    expect(experienceDataSchema.parse({ ...base, roles: [role] }).roles?.[0]?.startDate)
+      .toEqual(new Date(role.startDate));
+    expect(experienceDataSchema.safeParse({ ...base, roles: [{ ...role, endDate: '2021-06-01' }] }).success)
+      .toBe(false);
+  });
+
+  it('accepts an optional brief of 1–280 characters', () => {
+    expect(experienceDataSchema.parse(base).brief).toBeUndefined();
+    expect(experienceDataSchema.safeParse({ ...base, brief: 'x' }).success).toBe(true);
+    expect(experienceDataSchema.safeParse({ ...base, brief: 'x'.repeat(280) }).success).toBe(true);
+    expect(experienceDataSchema.safeParse({ ...base, brief: '' }).success).toBe(false);
+    expect(experienceDataSchema.safeParse({ ...base, brief: 'x'.repeat(281) }).success).toBe(false);
   });
 });
 

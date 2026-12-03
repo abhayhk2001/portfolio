@@ -8,11 +8,14 @@ bio:
 location: "Springfield, IL"
 email: "fixture@example.com"
 avatar: ./avatar.png
-cvFile: ./cv.pdf
+cvFile: ./documents/cv.pdf
 links:
   - kind: github
     label: "GitHub"
     url: "https://github.com/fixture-person"
+  - kind: site
+    label: "Profile links"
+    url: "/research/?source=profile#research-list-heading"
 affiliations:
   - label: "Fixture University"
     url: "https://example.com/fixture-university"

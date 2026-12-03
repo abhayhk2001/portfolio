@@ -10,6 +10,11 @@ export function siteUrl(base: string, path: string): string {
   return `${normalizedBase}${cleanPath}`;
 }
 
+/** Apply the deployment base to authored site-relative links. */
+export function authoredLink(base: string, url: string): string {
+  return url.startsWith('/') && !url.startsWith('//') ? siteUrl(base, url) : url;
+}
+
 /** Absolute URL for canonical/sitemap output. */
 export function absoluteSiteUrl(origin: string, base: string, path: string): string {
   return new URL(siteUrl(base, path), origin).toString();

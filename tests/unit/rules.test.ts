@@ -93,6 +93,10 @@ describe('checkSlugFormat', () => {
     expect(checkSlugFormat(['my_project'])).toHaveLength(1);
     expect(checkSlugFormat(['my--project'])).toHaveLength(1);
   });
+
+  it('rejects a nested experience path as a slug', () => {
+    expect(checkSlugFormat(['roles/systems-engineer'])).toHaveLength(1);
+  });
 });
 
 describe('checkPublishReadiness', () => {

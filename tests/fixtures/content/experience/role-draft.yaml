@@ -1,0 +1,8 @@
+# SYNTHETIC FIXTURE — integration tests only.
+kind: role
+organization: "Fixture Draft Employer"
+title: "Draft Engineer"
+startDate: "2025-01-01"
+summary:
+  - "Synthetic draft experience fixture."
+publication: draft

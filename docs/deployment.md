@@ -22,10 +22,9 @@ base is changed.
 
 - The build is fully offline. It never performs network requests and never
   reads credentials. The CI workflow does not require any secrets.
-- The default build is the **skeleton**: decorative placeholders, no
-  authored content or assets in the output, `noindex` meta + `robots.txt`
-  disallow. Switch to content mode in `src/site.config.ts` to publish real
-  content.
+- The default build uses **content mode** and includes published records.
+  Set `presentationMode: "skeleton"` in `src/site.config.ts` for a
+  placeholder build with `noindex` metadata and `robots.txt` disallow rules.
 - An optional GitHub snapshot (`src/data/github-snapshot.json`) is
   produced only by the explicit `npm run github:sync` command. The build
   never fetches GitHub data.
@@ -88,8 +87,7 @@ This is the safest default until the destination repository is confirmed.
 
 ```bash
 npm install
-npm run build              # default: skeleton into ./dist
-SITE_PRESENTATION_MODE=content npm run build   # content mode (requires authored files)
+npm run build              # builds the site into ./dist
 npm run preview             # serves ./dist (Astro 7 daemonizes preview in the background)
 ```
 

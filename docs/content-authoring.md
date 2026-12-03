@@ -15,9 +15,8 @@ validated:
   enforces cross-record rules (featured ordering, dangling references,
   publish readiness, slug format, authored asset existence).
 
-Authored content lives in `src/content/`. In **skeleton mode** (the default
-shipped state), the build sources empty skeleton directories
-(`src/content-skeleton/`) instead, so authored files stay entirely out of
+Authored content lives in `src/content/`. In **skeleton mode**, the build
+sources `src/content-skeleton/` instead, so authored files stay entirely out of
 the build graph: no validation in Astro, no processing, no image emission,
 no data in the output. The `content:validate` step still scans the
 authored files.
@@ -35,20 +34,14 @@ src/content/
 A blank template for each collection lives in `templates/`, **outside**
 collection discovery.
 
-## Switching to content mode
+## Adding content
 
-Until you are ready to publish, leave the shipped defaults:
-
-- `src/site.config.ts` — `presentationMode: "skeleton"`, `github.enabled: false`.
-- `src/content/projects/`, `…/research/`, `…/experience/`, `…/profile/` —
-  empty (`.gitkeep` only).
-
-When you are ready to publish real content:
+The site uses `presentationMode: "content"` in `src/site.config.ts`.
 
 1. Copy the relevant `templates/*.md` / `*.yaml` into the matching
-   `src/content/` subdirectory and fill it in.
+   `src/content/` subdirectory and fill it in. Set `publication: published`
+   on project, research, and experience records ready to appear on the site.
 2. Edit `src/site.config.ts`:
-   - Set `presentationMode: "content"`.
    - Set `github.enabled: true` and fill in `github.repositories` with the
      GitHub repository names (`owner/name`) whose metadata you want to
      display, when you are ready for that step.
@@ -100,7 +93,8 @@ in `publication: "draft"`.
 | `detailReady`   | default `false`  | reserved for the future README detail route                  |
 
 `links[].kind` is one of `code`, `paper`, `demo`, `site`, `docs`,
-`github`, `linkedin`, `other`. The `url` is either an absolute URL or a site-relative path starting with `/`. To set the title link, the
+`github`, `linkedin`, `other`. The `url` can be an absolute URL, a
+protocol-relative URL, or a site-relative path starting with `/`. For the title link, the
 site uses the highest-priority link (code > paper > demo > site > docs >
 github > linkedin > other); with no links the title renders as plain text
 (no fabricated destination).
@@ -125,9 +119,8 @@ the collection.
 
 ### Authored assets
 
-Images referenced by a project (the `cover`) and the profile (the
-`avatar`, plus an optional `cvFile`) live next to the record, **outside
-`public/`**. For example:
+Project covers, the profile avatar, and the optional CV live next to
+their records, **outside `public/`**. For example:
 
 ```
 src/content/projects/my-project.md
@@ -146,9 +139,9 @@ content:validate`) and emits the file **only when the record that
 references it is published and rendered**. Drafts, archived records, and
 skeleton mode never emit any authored asset.
 
-The CV file (`./cv.pdf`) works the same way. Keep it small enough to
-inline as a data URL during development, or rely on the built hashed
-asset for production.
+The CV can be a nested file such as `./documents/resume.pdf` within the
+profile directory. Content builds copy the selected PDF to `cv.pdf`
+under the deployment base.
 
 ## Research
 
@@ -174,7 +167,9 @@ references a project that does not exist.
 
 ## Experience
 
-One record per file in `src/content/experience/`. Frontmatter:
+Use one record per file at `src/content/experience/<slug>.yaml`.
+The slug uses lowercase letters, digits, and single hyphens. Keep files
+directly in this directory.
 
 | Field        | Notes                                                                  |
 |--------------|------------------------------------------------------------------------|
@@ -184,12 +179,19 @@ One record per file in `src/content/experience/`. Frontmatter:
 | `location`   | optional                                                              |
 | `startDate`  | ISO date                                                              |
 | `endDate`    | optional ISO date (omit for ongoing roles)                            |
+| `brief`      | optional summary for the Experience list (1–280 characters)            |
+| `roles`      | optional role history, newest first, with a `title`, `startDate`, and optional `endDate` for each role |
 | `summary`    | 1–6 concise bullet points                                              |
 | `links`      | optional array of up to 4 `{ kind, label, url }`                      |
 | `publication`| default `draft`                                                       |
 
-The timeline is sorted with the most recent start date first. Date order
-is validated (`endDate` must not be before `startDate`).
+Published roles and education appear newest first by start date. The
+Experience list uses the first summary bullet when `brief` is omitted.
+For records with a role history, the timeline shows the organization's full
+tenure above its card and the dates of each role within it.
+Each record gets a detail page at `/experience/<slug>/` with its full
+summary and links. Date order is validated (`endDate` must not be before
+`startDate`).
 
 ## Profile
 
@@ -210,10 +212,9 @@ is validated (`endDate` must not be before `startDate`).
 | `readmeInterests` | 1–3 short interest tags shown in the README panel                     |
 | `avatar`        | optional, path to an image relative to this file                        |
 
-`links[].kind` is the same enum as project links. A `cvFile` reference is
-emitted only in content mode and only when the profile is published (the
-profile has no `publication` field; leaving the file absent is what
-distinguishes "no profile" from "published profile").
+`links[].kind` is the same enum as project links. Paths such as
+`/projects/#project-example` in profile, project, and experience links
+are resolved under the deployment base.
 
 ## GitHub snapshot (optional)
 
@@ -225,8 +226,9 @@ with the strict allowlist in `src/lib/github/snapshot-schema.ts`, and
 writes the result atomically to `src/data/github-snapshot.json`. The
 build reads this file in content mode and renders the calendar plus
 verified repository metrics on the project cards. Skeleton mode shows a
-decorative placeholder, and a disabled or missing snapshot shows an absence
-note.
+decorative placeholder. In content mode, the calendar shows an absence
+note when the adapter is disabled or the snapshot is missing, invalid,
+or belongs to a different configured username.
 
 The GitHub adapter is **disabled by default**. The build never performs
 network access regardless of `github.enabled`. Synchronization is an

@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import Icon from './icons/Icon.astro';
 import type { RepoMetrics } from '../lib/github/repo-join';
+import { authoredLink } from '../lib/url';
 import {
   CATEGORY_LABELS,
   LIFECYCLE_LABELS,
@@ -15,6 +16,7 @@ interface Props {
 }
 
 const { project, metrics } = Astro.props;
+const base = import.meta.env.BASE_URL;
 const titleLink = primaryLink(project);
 const searchIndex = [project.title, project.summary, ...project.technologies].join(' ');
 ---
@@ -29,7 +31,7 @@ const searchIndex = [project.title, project.summary, ...project.technologies].jo
     <div class="project-card__title-block">
       <h3 class="project-card__title">
         {titleLink !== undefined ? (
-          <a href={titleLink.url} rel="external">
+          <a href={authoredLink(base, titleLink.url)} rel="external">
             {project.title}
           </a>
         ) : (
@@ -65,7 +67,7 @@ const searchIndex = [project.title, project.summary, ...project.technologies].jo
       <ul class="project-card__links">
         {project.links.map((link) => (
           <li>
-            <a href={link.url} rel="external">
+            <a href={authoredLink(base, link.url)} rel="external">
               {link.label}
             </a>
           </li>

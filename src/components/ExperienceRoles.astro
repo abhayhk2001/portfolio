@@ -1,0 +1,51 @@
+---
+import { formatExperiencePeriod } from '../lib/content/experience-date';
+import type { ExperienceData } from '../lib/content/schemas';
+
+interface Props {
+  roles: ExperienceData['roles'];
+}
+
+const { roles } = Astro.props;
+---
+{roles && (
+  <ol class="experience-roles" role="list" aria-label="Roles">
+    {roles.map((role) => (
+      <li>
+        <span class="role-title">{role.title}</span>
+        <span class="experience-period">{formatExperiencePeriod(role.startDate, role.endDate)}</span>
+      </li>
+    ))}
+  </ol>
+)}
+
+<style>
+  .experience-roles {
+    display: grid;
+    gap: 8px;
+    max-inline-size: 30rem;
+    margin-block-start: 4px;
+    padding-inline-start: 12px;
+    border-inline-start: 2px solid var(--color-border);
+  }
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0 16px;
+  }
+
+  .role-title {
+    color: var(--color-text-strong);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  @media (max-width: 480px) {
+    li {
+      display: grid;
+    }
+  }
+</style>

@@ -7,6 +7,11 @@ title: ""
 # location: ""
 startDate: "2020-01-01"
 # endDate: "2022-01-01"   # omit for ongoing roles
+# brief: ""            # optional list summary, up to 280 characters; defaults to the first bullet
+# roles:               # optional role history, newest first
+#   - title: ""
+#     startDate: "2021-01-01"
+#     endDate: "2022-01-01"
 summary: []            # 1–6 concise bullet points (outcomes with context)
 # links:               # optional, up to 4
 #   - kind: site       # code | paper | demo | site | docs | github | linkedin | other

@@ -1,0 +1,69 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import ExperienceRoles from '../../components/ExperienceRoles.astro';
+import Icon from '../../components/icons/Icon.astro';
+import Sidebar from '../../components/Sidebar.astro';
+import ProfileLayout from '../../layouts/ProfileLayout.astro';
+import { formatExperiencePeriod } from '../../lib/content/experience-date';
+import { loadContentBundle } from '../../lib/content/load';
+import { authoredLink, siteUrl } from '../../lib/url';
+
+export const getStaticPaths = (async () => {
+  const { experience, profile, projects } = await loadContentBundle();
+  return experience.map((entry) => ({
+    params: { slug: entry.slug },
+    props: { entry, profile, projectCount: projects.length },
+  }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { entry, profile, projectCount } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+<ProfileLayout
+  title={`${entry.title} at ${entry.organization}`}
+  description={entry.brief}
+  active="experience"
+  navCurrent="true"
+  mode="content"
+  profile={profile}
+  projectCount={projectCount}
+>
+  <Sidebar slot="sidebar" mode="content" profile={profile} nameAsHeading={false} />
+  <article class="experience-detail">
+    <nav aria-label="Breadcrumb">
+      <ol class="experience-breadcrumb" role="list">
+        <li><a href={siteUrl(base, '/experience/')}>Experience</a></li>
+        <li aria-current="page"><span aria-hidden="true">/</span> {entry.organization}</li>
+      </ol>
+    </nav>
+    <header class="experience-detail__header">
+      <h1 class="page-title">{entry.title}</h1>
+      <p class="experience-detail__organization">{entry.organization}</p>
+      <p class="experience-period">
+        {formatExperiencePeriod(entry.startDate, entry.endDate)}
+        {entry.location && <> · {entry.location}</>}
+      </p>
+    </header>
+    <ExperienceRoles roles={entry.roles} />
+    <section class="panel" aria-labelledby="accomplishments-heading">
+      <h2 class="panel__file-heading" id="accomplishments-heading">
+        <Icon name="file" class="panel__file-icon" />
+        Accomplishments
+      </h2>
+      <ul class="experience-detail__summary">
+        {entry.summary.map((point) => <li>{point}</li>)}
+      </ul>
+      {entry.links.length > 0 && (
+        <div class="experience-detail__links">
+          <h3>Related links</h3>
+          <ul class="record__links" role="list">
+            {entry.links.map((link) => (
+              <li><a href={authoredLink(base, link.url)}>{link.label}</a></li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  </article>
+</ProfileLayout>

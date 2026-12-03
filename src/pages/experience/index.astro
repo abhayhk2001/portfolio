@@ -1,33 +1,57 @@
 ---
 import ProfileLayout from '../../layouts/ProfileLayout.astro';
+import ExperienceRoles from '../../components/ExperienceRoles.astro';
 import ExperienceTimeline from '../../components/ExperienceTimeline.astro';
 import Sidebar from '../../components/Sidebar.astro';
-import { resolveCvUrl } from '../../lib/content/cv-files';
+import { formatExperiencePeriod } from '../../lib/content/experience-date';
 import { loadContentBundle } from '../../lib/content/load';
+import { siteUrl } from '../../lib/url';
 import { resolvePresentationMode } from '../../site.config';
 
 const mode = resolvePresentationMode();
 const bundle = await loadContentBundle();
-const cvUrl =
-  mode === 'content' && bundle.profile?.cvFile !== undefined
-    ? await resolveCvUrl(bundle.profile.cvFile)
-    : undefined;
-const PageHeading = mode === 'skeleton' ? 'h1' : 'h2';
+const base = import.meta.env.BASE_URL;
 ---
 <ProfileLayout
   title="Experience"
-  description="Roles and education."
+  description="Work history and professional accomplishments."
   active="experience"
   mode={mode}
   profile={bundle.profile}
   projectCount={mode === 'content' ? bundle.projects.length : undefined}
 >
-  <Sidebar slot="sidebar" mode={mode} profile={bundle.profile} cvUrl={cvUrl} />
-  <PageHeading class="page-title">Experience</PageHeading>
-  <ExperienceTimeline
-    mode={mode}
-    entries={bundle.experience}
-    heading="Roles and education"
-    headingId="experience-list-heading"
-  />
+  <Sidebar slot="sidebar" mode={mode} profile={bundle.profile} nameAsHeading={false} />
+  <h1 class="page-title">Experience</h1>
+  {
+    mode === 'skeleton' ? (
+      <ExperienceTimeline mode={mode} />
+    ) : bundle.experience.length > 0 ? (
+      <ol class="experience-list" role="list">
+        {bundle.experience.map((entry) => (
+          <li class="experience-list__entry">
+            <p class="experience-period experience-list__period">
+              {formatExperiencePeriod(entry.startDate, entry.endDate)}
+            </p>
+            <div class="panel experience-list__body">
+              <h2 class="experience-list__title">
+                <a href={siteUrl(base, `/experience/${entry.slug}/`)}>
+                  {entry.roles ? entry.organization : (
+                    <>
+                      {entry.title}
+                      <span class="sr-only"> at </span>
+                      <span class="experience-list__organization">{entry.organization}</span>
+                    </>
+                  )}
+                </a>
+              </h2>
+              <p class="experience-list__brief">{entry.brief}</p>
+              <ExperienceRoles roles={entry.roles} />
+            </div>
+          </li>
+        ))}
+      </ol>
+    ) : (
+      <p class="empty-note">No experience records published yet.</p>
+    )
+  }
 </ProfileLayout>

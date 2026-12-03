@@ -1,0 +1,12 @@
+kind: role
+organization: "Intel Solutions & Services India Pvt Ltd"
+title: "Software Engineering Intern"
+startDate: "2022-08-01"
+endDate: "2023-01-01"
+brief: "Accelerated telemetry and cryptographic processing and contributed to an ETL pipeline using Apache Spark and Kubernetes."
+summary:
+  - "Increased JSON processing speed for electric vehicle telemetry by 40% on the same Intel hardware by redesigning the parser to use SIMD instructions and optimizing data handling with Tablesaw."
+  - "Reduced RSA and AES-256 processing time by 60% compared with the unaccelerated path using the Intel QAT OpenSSL Engine."
+  - "Helped build a Spark and Kafka ETL pipeline on Kubernetes that processed 10–20 GB of data, and automated its deployment with Terraform and Ansible."
+  - "Automated benchmarks for standard NumPy and scikit-learn functions on Intel chips using Docker containers."
+publication: published

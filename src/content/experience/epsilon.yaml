@@ -1,0 +1,11 @@
+kind: role
+organization: "Epsilon Pvt Ltd"
+title: "Software Engineering Intern"
+startDate: "2022-01-01"
+endDate: "2022-06-01"
+brief: "Benchmarked HBase, Apache Phoenix, and Solr for large-scale data retrieval and sped up a representative Phoenix query."
+summary:
+  - "Built a distributed test environment with Hadoop, HDFS, and Docker to compare data storage and query performance."
+  - "Benchmarked HBase, Apache Phoenix, and Solr on filtering, aggregation, and multi-condition queries across dataset sizes. Both query engines outperformed plain HBase in the tests."
+  - "Cut execution time for a representative Apache Phoenix test query from 19.4 seconds to 0.37 seconds using indexing, query restructuring, and selective column retrieval."
+publication: published

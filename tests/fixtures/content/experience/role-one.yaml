@@ -4,6 +4,18 @@ organization: "Fixture Labs"
 title: "Systems Engineer"
 location: "Springfield, IL"
 startDate: "2024-06-01"
+brief: "Synthetic role brief for the Experience index."
+roles:
+  - title: "Systems Engineer"
+    startDate: "2025-01-01"
+  - title: "Engineering Intern"
+    startDate: "2024-06-01"
+    endDate: "2024-12-01"
 summary:
   - "Built synthetic fixture systems for integration tests."
+  - "Measured fixture throughput against a baseline."
+links:
+  - kind: site
+    label: "Experience links"
+    url: "/projects/?source=experience#project-alpha-pipeline"
 publication: published

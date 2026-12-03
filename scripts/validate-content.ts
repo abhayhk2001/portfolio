@@ -8,7 +8,9 @@
  * of `npm run build`, so invalid manually maintained content fails the
  * build in every presentation mode.
  */
+import { relative } from 'node:path';
 import { z } from 'zod';
+import { resolveCvFile } from '../src/lib/content/cv-files';
 import {
   checkFeaturedRules,
   checkProjectReferences,
@@ -26,7 +28,6 @@ import {
   EXPERIENCE_DIR,
   RESEARCH_DIR,
   checkAssetReference,
-  DOCUMENT_EXTENSIONS,
   listProjectFiles,
   listYamlRecords,
   readProfile,
@@ -116,10 +117,14 @@ for (const file of researchFiles) {
 const experienceFiles = listYamlRecords(EXPERIENCE_DIR);
 counts.experience = experienceFiles.length;
 for (const file of experienceFiles) {
+  const path = relative(EXPERIENCE_DIR, file.filePath);
+  // Use the full relative stem to catch nested files as well as invalid names.
+  const slugErrors = checkSlugFormat([path.slice(0, -'.yaml'.length)]);
+  errors.push(...slugErrors.map((error) => `experience/${path}: ${error}`));
   const parsed = experienceDataSchema.safeParse(file.data);
   if (!parsed.success) {
     for (const issue of parsed.error.issues) {
-      errors.push(`experience/${file.slug}.yaml: ${formatIssue(issue)}`);
+      errors.push(`experience/${path}: ${formatIssue(issue)}`);
     }
   }
 }
@@ -140,7 +145,11 @@ if (profile !== undefined) {
       errors.push(...checkAssetReference(profile.filePath, parsed.data.avatar, 'avatar'));
     }
     if (parsed.data.cvFile !== undefined) {
-      errors.push(...checkAssetReference(profile.filePath, parsed.data.cvFile, 'cvFile', DOCUMENT_EXTENSIONS));
+      try {
+        resolveCvFile(parsed.data.cvFile);
+      } catch (error) {
+        errors.push(`profile/profile.yaml: ${(error as Error).message}`);
+      }
     }
   }
 }

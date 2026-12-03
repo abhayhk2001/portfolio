@@ -3,11 +3,12 @@ import { siteUrl } from '../lib/url';
 
 interface Props {
   active: 'overview' | 'projects' | 'research' | 'experience' | 'none';
+  current?: 'page' | 'true';
   /** Published project count for the badge; omitted in skeleton mode. */
   projectCount?: number | undefined;
 }
 
-const { active, projectCount } = Astro.props;
+const { active, current = 'page', projectCount } = Astro.props;
 const base = import.meta.env.BASE_URL;
 
 const links = [
@@ -25,7 +26,7 @@ const links = [
           <a
             class:list={['view-nav__link', { 'view-nav__link--current': active === link.key }]}
             href={siteUrl(base, link.path)}
-            aria-current={active === link.key ? 'page' : undefined}
+            aria-current={active === link.key ? current : undefined}
           >
             {link.label}
             {link.key === 'projects' && projectCount !== undefined && projectCount > 0 && (

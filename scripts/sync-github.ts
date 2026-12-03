@@ -11,19 +11,18 @@
  * regardless of the github.enabled flag. Credentials are read only from
  * the configured environment variable and never logged or persisted.
  */
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { mkdirSync, renameSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { siteConfig } from '../src/site.config';
 import { sanitizeContributions, sanitizeRepo, SanitizeError } from '../src/lib/github/sanitize';
-import {
-  githubSnapshotSchema,
-  type ContributionsSnapshot,
-  type GitHubSnapshot,
-  type RepoSnapshot,
+import type {
+  ContributionsSnapshot,
+  GitHubSnapshot,
+  RepoSnapshot,
 } from '../src/lib/github/snapshot-schema';
+import { loadSnapshot, SNAPSHOT_PATH } from '../src/lib/github/snapshot-store';
 import { buildSnapshot } from './lib/sync-core';
 
-const SNAPSHOT_PATH = resolve(process.cwd(), 'src', 'data', 'github-snapshot.json');
 const REQUEST_TIMEOUT_MS = 15_000;
 const RETRIABLE_STATUS = new Set([408, 429, 500, 502, 503, 504]);
 
@@ -38,15 +37,6 @@ export interface SyncDeps {
 
 function log(message: string): void {
   console.log(`[github:sync] ${message}`);
-}
-
-function readSnapshot(): GitHubSnapshot | undefined {
-  try {
-    const raw = readFileSync(SNAPSHOT_PATH, 'utf8');
-    return githubSnapshotSchema.parse(JSON.parse(raw));
-  } catch {
-    return undefined;
-  }
 }
 
 function writeSnapshot(snapshot: GitHubSnapshot): void {
@@ -165,7 +155,7 @@ async function fetchContributions(
 
 export async function runSync(config = siteConfig, deps?: Partial<SyncDeps>): Promise<void> {
   const fetchFn = deps?.fetchFn ?? fetch;
-  const read = deps?.readSnapshot ?? readSnapshot;
+  const read = deps?.readSnapshot ?? (() => loadSnapshot(config.github.username));
   const write = deps?.writeSnapshot ?? writeSnapshot;
   const now = deps?.now ?? (() => new Date().toISOString());
 
@@ -192,9 +182,6 @@ export async function runSync(config = siteConfig, deps?: Partial<SyncDeps>): Pr
     );
   } catch (error) {
     log(`repositories fetch failed: ${String(error)}`);
-    if (previous?.repositories !== undefined) {
-      log(`keeping previous repositories section (fetched ${previous.repositories.fetchedAt})`);
-    }
   }
 
   try {
@@ -206,13 +193,10 @@ export async function runSync(config = siteConfig, deps?: Partial<SyncDeps>): Pr
     );
   } catch (error) {
     log(`contributions fetch failed: ${String(error)}`);
-    if (previous?.contributions !== undefined) {
-      log(`keeping previous contributions section (fetched ${previous.contributions.fetchedAt})`);
-    }
   }
 
   if (repositories === undefined && contributions === undefined) {
-    throw new SanitizeError('both sections failed to fetch and no valid previous snapshot exists — nothing was written');
+    throw new SanitizeError('both sections failed to fetch. Nothing was written.');
   }
 
   const snapshot = buildSnapshot({
@@ -222,6 +206,12 @@ export async function runSync(config = siteConfig, deps?: Partial<SyncDeps>): Pr
     repositories,
     contributions,
   });
+  if (repositories === undefined) {
+    log(`keeping previous repositories section (fetched ${snapshot.repositories.fetchedAt})`);
+  }
+  if (contributions === undefined) {
+    log(`keeping previous contributions section (fetched ${snapshot.contributions.fetchedAt})`);
+  }
   write(snapshot);
   log(
     `snapshot written to src/data/github-snapshot.json ` +

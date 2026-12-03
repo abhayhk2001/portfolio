@@ -1,0 +1,8 @@
+# SYNTHETIC FIXTURE — integration tests only.
+kind: role
+organization: "Fixture Archived Employer"
+title: "Archived Engineer"
+startDate: "2025-02-01"
+summary:
+  - "Synthetic archived experience fixture."
+publication: archived

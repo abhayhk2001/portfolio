@@ -1,14 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 
 /**
  * Browser smoke tests against the content-mode fixture build prepared by
- * scripts/e2e-build.ts (see package.json "test:e2e"). Fixture records:
+ * scripts/run-fixture-suite.mjs (see package.json "test:e2e"). Fixture records:
  * published — Alpha Pipeline (featured), Beta Tooling (featured),
  * Epsilon Demo; draft — Gamma Draft (must never appear).
  */
 
 const PUBLISHED = ['Alpha Pipeline', 'Beta Tooling', 'Epsilon Demo'];
-const HIDDEN = ['Gamma Draft', 'Delta Archived', 'Paper Draft'];
+const HIDDEN = ['Gamma Draft', 'Delta Archived', 'Paper Draft', 'Fixture Draft Employer', 'Fixture Archived Employer'];
 
 async function collectErrors(page: Page): Promise<string[]> {
   const errors: string[] = [];
@@ -22,7 +23,7 @@ async function collectErrors(page: Page): Promise<string[]> {
 test.describe('routes and shell', () => {
   test('all navigation destinations respond with the shared shell', async ({ page }) => {
     const errors = await collectErrors(page);
-    const routes = ['/', '/projects/', '/research/', '/experience/'];
+    const routes = ['/', '/projects/', '/research/', '/experience/', '/experience/role-one/'];
     for (const route of routes) {
       const response = await page.goto(route);
       expect(response?.status(), `status for ${route}`).toBe(200);
@@ -66,6 +67,17 @@ test.describe('routes and shell', () => {
     expect(html).toContain('<link rel="canonical" href="https://abhayhk2001.github.io/"');
   });
 
+  test('the sidebar CV link serves the selected PDF', async ({ page }) => {
+    await page.goto('/');
+    const link = page.getByRole('link', { name: 'Download CV' });
+    await expect(link).toHaveAttribute('href', '/cv.pdf');
+    const response = await page.request.get('/cv.pdf');
+    expect(response.ok()).toBe(true);
+    expect(response.headers()['content-type']).toBe('application/pdf');
+    const fixture = readFileSync('tests/fixtures/content/profile/documents/cv.pdf');
+    expect((await response.body()).equals(fixture)).toBe(true);
+  });
+
   test('never renders skeleton placeholders or draft/archived records', async ({ page }) => {
     for (const route of ['/', '/projects/', '/research/', '/experience/']) {
       await page.goto(route);
@@ -87,6 +99,73 @@ test.describe('routes and shell', () => {
       expect(html, `"${title}" should appear in the listing`).toContain(title);
     }
   });
+});
+
+test.describe('experience details', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('opens work and education details and returns through the breadcrumb', async ({ page }) => {
+    await page.goto('/experience/');
+    const entries = page.getByRole('main').getByRole('link');
+    await expect(entries).toHaveCount(2);
+    for (const [position, slug, title, linkName] of [
+      [0, 'role-one', 'Systems Engineer', /Fixture Labs/],
+      [1, 'edu-one', 'Master of Computer Science', /Master of Computer Science/],
+    ] as const) {
+      const entry = entries.nth(position);
+      await expect(entry).toHaveAccessibleName(linkName);
+      await entry.click();
+      await expect(page).toHaveURL(`/experience/${slug}/`);
+      await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+      const primary = page.getByRole('navigation', { name: 'Primary navigation' });
+      await expect(primary.getByRole('link', { name: 'Experience' })).toHaveAttribute('aria-current', 'true');
+      const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' });
+      await expect(breadcrumb.locator('[aria-current="page"]')).toBeVisible();
+      await breadcrumb.getByRole('link', { name: 'Experience' }).click();
+      await expect(page).toHaveURL('/experience/');
+    }
+  });
+
+  test('shows the full tenure and dates for each role under its employer', async ({ page }) => {
+    await page.goto('/experience/');
+    const employer = page.getByRole('listitem').filter({
+      has: page.getByRole('heading', { name: 'Fixture Labs' }),
+    });
+    await expect(employer.getByText('Jun 2024 – present', { exact: true })).toBeVisible();
+    const roles = employer.getByRole('list', { name: 'Roles' }).getByRole('listitem');
+    await expect(roles).toHaveText([
+      /Systems Engineer\s*Jan 2025 – present/,
+      /Engineering Intern\s*Jun 2024 – Dec 2024/,
+    ]);
+  });
+
+  test('has visible keyboard focus on an entry and opens it with Enter', async ({ page }) => {
+    await page.goto('/experience/');
+    const entry = page.getByRole('link', { name: 'Fixture Labs' });
+    const focusableCount = await page.getByRole('link').count();
+    for (let press = 0; press < focusableCount; press++) {
+      await page.keyboard.press('Tab');
+      if (await entry.evaluate((link) => link === document.activeElement)) break;
+    }
+    await expect(entry).toBeFocused();
+    await expect(entry).toHaveCSS('outline-style', 'solid');
+    await expect(entry).toHaveCSS('outline-width', '2px');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL('/experience/role-one/');
+  });
+
+  for (const width of [360, 1440]) {
+    test(`list and detail have no horizontal overflow at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      for (const route of ['/experience/', '/experience/role-one/']) {
+        await page.goto(route);
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflow, `page overflow on ${route} at ${width}px`).toBeLessThanOrEqual(0);
+      }
+    });
+  }
 });
 
 test.describe('projects filter (progressive enhancement)', () => {

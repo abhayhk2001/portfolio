@@ -48,7 +48,7 @@ export interface SiteConfig {
 }
 
 export const siteConfig: SiteConfig = {
-  presentationMode: 'skeleton',
+  presentationMode: 'content',
   github: {
     enabled: false,
     username: 'abhayhk2001',

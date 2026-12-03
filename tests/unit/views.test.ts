@@ -105,12 +105,13 @@ describe('research and experience selection', () => {
     expect(research.map((entry) => entry.slug)).toEqual(['b', 'a']);
   });
 
-  it('sorts experience by most recent start date', () => {
+  it('sorts experience by most recent start date and uses the first summary as a fallback', () => {
     const experience = selectPublishedExperience([
-      { slug: 'old', data: { kind: 'role', organization: 'OldCo', title: 'Engineer', startDate: new Date('2019-01-01'), endDate: undefined, summary: ['x'], links: [], publication: 'published', location: undefined } },
-      { slug: 'new', data: { kind: 'role', organization: 'NewCo', title: 'Engineer', startDate: new Date('2024-06-01'), endDate: undefined, summary: ['x'], links: [], publication: 'published', location: undefined } },
+      { slug: 'old', data: { kind: 'role', organization: 'OldCo', title: 'Engineer', startDate: new Date('2019-01-01'), summary: ['First bullet', 'Second bullet'], links: [], publication: 'published' } },
+      { slug: 'new', data: { kind: 'role', organization: 'NewCo', title: 'Engineer', startDate: new Date('2024-06-01'), brief: 'Authored brief', summary: ['Another bullet'], links: [], publication: 'published' } },
     ]);
     expect(experience.map((entry) => entry.slug)).toEqual(['new', 'old']);
+    expect(experience.map((entry) => entry.brief)).toEqual(['Authored brief', 'First bullet']);
   });
 });
 

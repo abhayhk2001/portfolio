@@ -1,5 +1,6 @@
 ---
 # SYNTHETIC FIXTURE — integration tests only.
+# Previous setting: publication: published
 title: "Gamma Draft"
 summary: "Synthetic draft fixture that must never appear in any build output."
 category: research

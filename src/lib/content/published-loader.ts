@@ -17,9 +17,6 @@ import { relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { Loader } from 'astro/loaders';
 
-/** Deliberately narrow frontmatter probe; full validation stays elsewhere. */
-const FRONTMATTER_PUBLICATION = /publication:\s*["']?([a-z-]+)["']?/;
-
 async function walk(dir: string, extension: string, out: string[]): Promise<void> {
   let entries: Dirent[] = [];
   try {
@@ -78,14 +75,6 @@ export function publishedGlob(options: PublishedLoaderOptions): Loader {
           return;
         }
 
-        // Editorial gate: only published records reach the content store.
-        const publication = FRONTMATTER_PUBLICATION.exec(contents)?.[1];
-
-        if (publication !== 'published') {
-          store.delete(id);
-          return;
-        }
-
         const entryType = entryTypes.get('.md');
         if (entryType === undefined) {
           logger.warn(`No entry type found for ${relativePath}`);
@@ -95,6 +84,10 @@ export function publishedGlob(options: PublishedLoaderOptions): Loader {
           contents,
           fileUrl: pathToFileURL(absolutePath),
         });
+        if (data.publication !== 'published') {
+          store.delete(id);
+          return;
+        }
         const digest = generateDigest(contents);
         const existing = store.get(id);
         if (existing !== undefined && existing.digest === digest && existing.filePath !== undefined) {

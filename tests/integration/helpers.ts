@@ -12,6 +12,10 @@ import {
 import { join, resolve } from 'node:path';
 
 export const ROOT = resolve(import.meta.dirname, '..', '..');
+if (process.env.PORTFOLIO_FIXTURE_WORKSPACE !== ROOT) {
+  throw new Error('Run this suite with npm run test:integration to isolate fixture files');
+}
+
 export const CONTENT_DIR = join(ROOT, 'src', 'content');
 export const SNAPSHOT_FILE = join(ROOT, 'src', 'data', 'github-snapshot.json');
 export const FIXTURES_DIR = join(ROOT, 'tests', 'fixtures');
@@ -25,22 +29,14 @@ export interface RunResult {
 }
 
 /** Vitest-injected variables that must not leak into child Astro builds. */
-const VITEST_ENV_VARS = new Set([
-  'BASE_URL',
-  'SSR',
-  'MODE',
-  'NODE_ENV',
-  'VITEST',
-  'VITEST_MODE',
-  'VITEST_POOL_ID',
-  'VITEST_WORKER_ID',
-  'VITEST_WORKER_NAME',
-]);
+const VITEST_ENV_VARS = new Set(['BASE_URL', 'SSR', 'MODE', 'NODE_ENV']);
 
 function run(bin: string, args: string[], env: Record<string, string>): RunResult {
   const childEnv: Record<string, string> = {};
   for (const [key, value] of Object.entries(process.env)) {
-    if (value !== undefined && !VITEST_ENV_VARS.has(key)) childEnv[key] = value;
+    if (value !== undefined && !VITEST_ENV_VARS.has(key) && !key.startsWith('VITEST')) {
+      childEnv[key] = value;
+    }
   }
   Object.assign(childEnv, env);
   try {
@@ -60,12 +56,14 @@ function run(bin: string, args: string[], env: Record<string, string>): RunResul
   }
 }
 
-/**
- * Build with the root base unless a scenario sets ASTRO_BASE itself, so the
- * assertions do not depend on the deployment base in src/site.config.ts.
- */
 export function runAstroBuild(env: Record<string, string> = {}): RunResult {
-  return run(ASTRO_BIN, ['build'], { ASTRO_BASE: '', ...env });
+  return run(ASTRO_BIN, ['build'], {
+    SITE_PRESENTATION_MODE: 'skeleton',
+    SITE_GITHUB_ENABLED: 'false',
+    ASTRO_BASE: '',
+    ASTRO_OUT_DIR: 'dist',
+    ...env,
+  });
 }
 
 export function runContentValidate(): RunResult {
@@ -90,6 +88,7 @@ export function clearAuthoredContent(): void {
   rmSync(join(ROOT, '.astro'), { recursive: true, force: true });
   rmSync(join(ROOT, 'node_modules', '.astro'), { recursive: true, force: true });
   rmSync(join(ROOT, 'node_modules', '.vite'), { recursive: true, force: true });
+  rmSync(join(ROOT, 'node_modules', '.vite-temp'), { recursive: true, force: true });
 }
 
 /** Copy a fixture directory into src/content (mirrors the collection layout). */

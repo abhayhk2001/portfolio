@@ -1,0 +1,24 @@
+kind: role
+organization: "Qualcomm India Private Limited"
+title: "Software Engineer"
+startDate: "2023-01-01"
+endDate: "2026-07-01"
+brief: "On Qualcomm’s Device Firmware Update team, I built firmware upgrade software and improved Bluetooth transfers. I also introduced LLM tooling to help engineers analyze logs and triage defects."
+roles:
+  - title: "Software Engineer"
+    startDate: "2025-01-01"
+    endDate: "2026-07-01"
+  - title: "Associate Software Engineer"
+    startDate: "2023-07-01"
+    endDate: "2024-12-01"
+  - title: "Intern"
+    startDate: "2023-01-01"
+    endDate: "2023-07-01"
+summary:
+  - "Owned the design and delivery of a production-ready firmware upgrade framework for a new system-on-chip (SoC) component."
+  - "Increased Bluetooth transfer throughput by 24% over the previous relay mechanism by parallelizing host-to-device transfers."
+  - "Refactored a core firmware upgrade module and used message sequence charts to document edge cases, helping deliver two major client releases on schedule."
+  - "Resolved more than 20 defects reported by clients or internal testing teams, using annotated packet traces and log excerpts to document findings."
+  - "Introduced LLM tooling with teammates to automate recurring log analysis and help engineers triage defects."
+  - "Managed the framework that deployed embedded ML models to hearable devices and helped enable incremental updates that sent only changed model parameters from the phone."
+publication: published

@@ -10,17 +10,16 @@ before making non-trivial changes.
 - `npm test` — unit tests. Pure logic only, no network or filesystem
   beyond in-memory fixtures.
 - `npm run test:integration` — fixture-driven integration tests that
-  build the real site with temporary content. They clear Astro's
+  build the real site in a temporary workspace. They clear Astro's
   `.astro/`, `node_modules/.astro/`, and `node_modules/.vite/` caches
-  per scenario, so they can be run locally and in CI without hidden
-  state. The test harness sanitizes the `BASE_URL`, `SSR`, `MODE`,
+  there per scenario. The test harness sanitizes the `BASE_URL`, `SSR`, `MODE`,
   `NODE_ENV`, and `VITEST*` environment variables that vitest injects
   into its workers (otherwise they leak into the child `astro build`
   processes and break the subpath base).
 - `npm run test:e2e` — Playwright checks. Backed by a tiny foreground
-  static server (`scripts/serve-dist.mjs`); Astro 7's `astro preview`
-  runs as a background daemon, so it cannot act as a Playwright
-  `webServer` process.
+  static server (`scripts/serve-dist.mjs`) in the temporary workspace.
+  Astro 7's `astro preview` runs as a background daemon, so it cannot
+  act as a Playwright `webServer` process.
 - `npm run build` — `npm run content:validate` + `astro sync --force`
   + `astro build`. `astro sync --force` is required so that a switch
   between presentationMode values, or a change in the `base` config,
@@ -107,7 +106,8 @@ src/
   styles/global.css          design tokens + component styles
   layouts/ProfileLayout.astro
   pages/                     /, /projects/, /research/, /experience/, 404, robots.txt, sitemap.xml,
-                             [name].png.ts (social preview, content mode only)
+                             /experience/[slug]/ (published experience, content mode only),
+                             [name].png.ts (social preview), [document].pdf.ts (CV), content mode only
   assets/og-image.{svg,png}  generic social preview image (source SVG + rendered PNG)
   components/                Header, ViewNav, Sidebar, ProjectCard, ProjectsFilter,
                              ContributionCalendar, etc.
@@ -119,7 +119,7 @@ src/
       views.ts                public view-model projection (pure)
       load.ts                 build-time content bundle (astro:content only)
       published-loader.ts     custom loader: only published projects reach the store
-      cv-files.ts             on-demand resolution of profile CV
+      cv-files.ts             shared profile PDF path validation and resolution
     github/
       snapshot-schema.ts
       sanitize.ts
@@ -128,7 +128,7 @@ src/
       snapshot-store.ts
 src/content-skeleton/        placeholder collections for skeleton mode
 templates/                   blank authoring templates (outside collection discovery)
-scripts/                     content:validate, project:new, github:sync, e2e-build, serve-dist
+scripts/                     content:validate, project:new, github:sync, run-fixture-suite, serve-dist
 tests/                       unit, integration, e2e
 ```
 

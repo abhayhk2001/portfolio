@@ -4,6 +4,7 @@
  */
 import {
   githubSnapshotSchema,
+  snapshotForUsername,
   type ContributionsSnapshot,
   type GitHubSnapshot,
   type RepoSnapshot,
@@ -22,21 +23,19 @@ export interface BuildSnapshotInput {
 
 /**
  * Compose a new snapshot from per-section fetches. Sections that failed
- * fall back to the previous snapshot's section (with its original
- * fetchedAt) so a failure never replaces valid data with empty data.
- * Throws when no usable section exists at all.
+ * fall back to the same account's previous section with its original fetchedAt.
+ * Both sections are required to write a complete snapshot.
  */
 export function buildSnapshot(input: BuildSnapshotInput): GitHubSnapshot {
-  const previousRepos = input.previous?.repositories;
-  const previousContrib = input.previous?.contributions;
+  const previous = snapshotForUsername(input.previous, input.username);
 
-  const repositories = input.repositories ?? previousRepos;
+  const repositories = input.repositories ?? previous?.repositories;
   if (repositories === undefined) {
-    throw new Error('no repository section available (fetch failed and no previous snapshot exists)');
+    throw new Error(`no repository section available for ${input.username}. Nothing was written.`);
   }
-  const contributions = input.contributions ?? previousContrib;
+  const contributions = input.contributions ?? previous?.contributions;
   if (contributions === undefined) {
-    throw new Error('no contributions section available (fetch failed and no previous snapshot exists)');
+    throw new Error(`no contributions section available for ${input.username}. Nothing was written.`);
   }
 
   const candidate: unknown = {

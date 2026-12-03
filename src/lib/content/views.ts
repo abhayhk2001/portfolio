@@ -64,6 +64,8 @@ export interface ExperienceView {
   location?: string | undefined;
   startDate: Date;
   endDate?: Date | undefined;
+  brief: string;
+  roles?: ExperienceData['roles'];
   summary: string[];
   links: Link[];
 }
@@ -131,7 +133,7 @@ export type ExperienceEntryLike = {
 export function selectPublishedExperience(entries: ExperienceEntryLike[]): ExperienceView[] {
   return entries
     .filter((entry) => entry.data.publication === 'published')
-    .map((entry) => ({ ...entry.data, slug: entry.slug }))
+    .map(({ slug, data }) => ({ ...data, slug, brief: data.brief ?? data.summary[0]! }))
     .sort((a, b) => {
       const start = b.startDate.getTime() - a.startDate.getTime();
       if (start !== 0) return start;

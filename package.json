@@ -14,8 +14,8 @@
     "preview": "astro preview",
     "check": "astro check && tsc --noEmit -p tsconfig.scripts.json",
     "test": "vitest run",
-    "test:integration": "vitest run --config vitest.integration.config.ts",
-    "test:e2e": "tsx scripts/e2e-build.ts && playwright test",
+    "test:integration": "node scripts/run-fixture-suite.mjs integration",
+    "test:e2e": "node scripts/run-fixture-suite.mjs e2e",
     "content:validate": "tsx scripts/validate-content.ts",
     "project:new": "tsx scripts/new-project.ts",
     "github:sync": "tsx scripts/sync-github.ts"

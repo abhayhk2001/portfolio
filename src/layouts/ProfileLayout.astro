@@ -11,12 +11,13 @@ interface Props {
   title: string;
   description: string;
   active: 'overview' | 'projects' | 'research' | 'experience' | 'none';
+  navCurrent?: 'page' | 'true';
   mode: PresentationMode;
   profile?: ProfileRecord | undefined;
   projectCount?: number | undefined;
 }
 
-const { title, description, active, mode, profile, projectCount } = Astro.props;
+const { title, description, active, navCurrent = 'page', mode, profile, projectCount } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const pageTitle =
   mode === 'content' && profile !== undefined ? `${title} — ${profile.name}` : `${title} — portfolio`;
@@ -64,7 +65,7 @@ const socialImage =
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
     <Header mode={mode} profile={profile} />
-    <ViewNav active={active} projectCount={projectCount} />
+    <ViewNav active={active} current={navCurrent} projectCount={projectCount} />
     {mode === 'skeleton' && <p class="mode-banner">Skeleton preview — content will be added.</p>}
     <div class="shell">
       <div class="page-grid">

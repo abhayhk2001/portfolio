@@ -3,11 +3,10 @@
 A GitHub-inspired dark profile portfolio built with [Astro](https://astro.build/),
 strict TypeScript, custom CSS tokens, and a file-based authoring pipeline.
 
-The default shipped state is a **skeleton preview**: real navigation and
-headings, decorative placeholders everywhere else, noindex + `robots`
-disallow, and zero authored content or assets in the output. The site
-switches to real, validated content by editing files and a single config
-flag — no page, component, or registry edits are required.
+The site runs in **content mode** and includes published work experience.
+Set `presentationMode: "skeleton"` in `src/site.config.ts` to build a
+placeholder preview that excludes authored content and assets and blocks
+search indexing.
 
 The author guide is in [`docs/content-authoring.md`](docs/content-authoring.md).
 The deployment guide is in [`docs/deployment.md`](docs/deployment.md).
@@ -18,30 +17,31 @@ Requires Node 22.22 or later.
 
 ```bash
 npm install
-npm run build           # skeleton preview into dist/
+npm run build           # build the site into dist/
 npm run preview         # serve dist/ (Astro 7 daemonizes preview in the background)
 npm run dev             # local dev server
 ```
-
-The default `presentationMode: "skeleton"` (in `src/site.config.ts`) means
-the dev server also renders the skeleton. To preview content locally,
-export `SITE_PRESENTATION_MODE=content` after copying templates from
-`templates/` into `src/content/` and filling them in.
 
 ## Commands
 
 | Command                          | What it does                                                                 |
 |----------------------------------|--------------------------------------------------------------------------------|
-| `npm run dev`                    | Astro dev server (skeleton unless env override)                                |
+| `npm run dev`                    | Astro dev server using the configured presentation mode                        |
 | `npm run build`                  | Validate authored content, then `astro sync --force` and `astro build`         |
 | `npm run preview`                | Serve the built `./dist`                                                       |
 | `npm run check`                   | `astro check` (Astro + TS) and `tsc` for the scripts package                    |
 | `npm test`                       | Unit tests (Vitest)                                                            |
-| `npm run test:integration`        | Fixture-driven builds against the real Astro build. **Deletes `src/content` and the GitHub snapshot without restoring them**; `git restore src/content` brings back the tracked files only |
-| `npm run test:e2e`               | Playwright browser checks (temporarily swaps in a content fixture; run `npx playwright install chromium` first) |
+| `npm run test:integration`        | Fixture-driven Astro builds in a temporary workspace                           |
+| `npm run test:e2e`               | Playwright browser checks in a temporary workspace (run `npx playwright install chromium` first) |
 | `npm run content:validate`        | File-based validation of every authored Markdown and YAML file                 |
 | `npm run project:new -- <slug>`  | Create a new project Markdown file from the template                           |
 | `npm run github:sync`             | Fetch a sanitized GitHub snapshot to `src/data/github-snapshot.json`           |
+
+Both fixture suites use synthetic content and leave your checkout's authored
+files, GitHub snapshot, and `dist/` intact. Pass Vitest or Playwright arguments
+after `--`. Playwright artifacts are copied back to `test-results/` and
+`playwright-report/` when generated. Set `PLAYWRIGHT_TEST_PORT` to use a port
+other than the default `4173`.
 
 ## Architecture at a glance
 
@@ -69,7 +69,7 @@ export `SITE_PRESENTATION_MODE=content` after copying templates from
   (`.github/workflows/deploy.yml`) is gated to `workflow_dispatch` until
   the destination repository and base path are confirmed.
 
-## Switch to content mode
+## Add content
 
 See [`docs/content-authoring.md`](docs/content-authoring.md) for the
 full guide, and [`docs/deployment.md`](docs/deployment.md) for GitHub
@@ -78,11 +78,9 @@ Pages setup. The short version:
 1. Copy a template from `templates/` into the matching `src/content/`
    subdirectory and fill it in. `npm run project:new -- my-project`
    scaffolds a project record.
-2. Set `presentationMode: "content"` in `src/site.config.ts`.
+2. Set `publication: published` on project, research, and experience
+   records ready to appear on the site.
 3. Run `npm run build` to confirm everything validates.
-4. Update `deployment.base` and `deployment.origin` for the destination
-   repository.
-5. Enable the deploy workflow (see `docs/deployment.md`).
 
 ## Verification
 

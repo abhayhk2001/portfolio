@@ -103,3 +103,10 @@ export const githubSnapshotSchema = z.object({
   contributions: contributionsSnapshotSchema,
 });
 export type GitHubSnapshot = z.infer<typeof githubSnapshotSchema>;
+
+export function snapshotForUsername(
+  snapshot: GitHubSnapshot | undefined,
+  username: string,
+): GitHubSnapshot | undefined {
+  return snapshot?.username === username ? snapshot : undefined;
+}

@@ -1,6 +1,5 @@
 /**
- * Build-time content loading for pages. The only module that touches
- * `astro:content` collection access.
+ * Build-time content loading for pages.
  *
  * In skeleton mode these functions return empty results without touching
  * the collections at all, so authored files (and their assets) are never
@@ -13,7 +12,7 @@ import { getCollection } from 'astro:content';
 import { resolveGitHubEnabled, resolvePresentationMode, siteConfig } from '../../site.config';
 import { loadSnapshot } from '../github/snapshot-store';
 import { findRepoMetrics, type RepoMetrics } from '../github/repo-join';
-import { checkFeaturedRules, checkProjectReferences, checkPublishReadiness } from './rules';
+import { checkFeaturedRules, checkPublishReadiness } from './rules';
 import {
   selectFeatured,
   selectPublishedExperience,
@@ -49,10 +48,9 @@ export interface ContentBundle {
   repoMetrics: Map<string, RepoMetrics>;
 }
 
-function assertCrossRecordInvariants(projects: ProjectView[], research: ResearchView[]): void {
+function assertCrossRecordInvariants(projects: ProjectView[]): void {
   const errors = [
     ...checkFeaturedRules(projects),
-    ...checkProjectReferences(projects, research),
     ...checkPublishReadiness(projects),
   ];
   if (errors.length > 0) {
@@ -89,14 +87,10 @@ export async function loadContentBundle(): Promise<ContentBundle> {
     experienceEntries.map((entry) => ({ slug: entry.id, data: entry.data })),
   );
 
-  assertCrossRecordInvariants(projects, research);
+  assertCrossRecordInvariants(projects);
 
   // Verified GitHub metadata join (disabled adapter yields no snapshot).
-  const rawSnapshot = resolveGitHubEnabled() ? loadSnapshot() : undefined;
-  const snapshot =
-    rawSnapshot !== undefined && rawSnapshot.username === siteConfig.github.username
-      ? rawSnapshot
-      : undefined;
+  const snapshot = resolveGitHubEnabled() ? loadSnapshot(siteConfig.github.username) : undefined;
   const repoMetrics = new Map<string, RepoMetrics>();
   for (const project of projects) {
     const metrics = findRepoMetrics(project.repository, snapshot);

@@ -4,19 +4,19 @@ import Icon from './icons/Icon.astro';
 import Skeleton from './Skeleton.astro';
 import type { PresentationMode } from '../site.config';
 import type { ProfileRecord } from '../lib/content/load';
+import { authoredLink } from '../lib/url';
 
 interface Props {
   mode: PresentationMode;
   profile?: ProfileRecord | undefined;
-  cvUrl?: string | undefined;
+  nameAsHeading?: boolean;
 }
 
-const { mode, profile, cvUrl } = Astro.props;
+const { mode, profile, nameAsHeading = true } = Astro.props;
+const Name = nameAsHeading ? 'h1' : 'p';
+const base = import.meta.env.BASE_URL;
 
-const actionLinks =
-  profile !== undefined
-    ? [...profile.links, ...(cvUrl !== undefined ? [{ kind: 'cv' as const, label: 'Download CV', url: cvUrl }] : [])]
-    : [];
+const actionLinks = profile?.links ?? [];
 
 function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -42,7 +42,7 @@ function initials(name: string): string {
             {profile !== undefined ? initials(profile.name) : ''}
           </span>
         )}
-        <h1 class="sidebar__name">{profile?.name ?? 'Profile'}</h1>
+        <Name class="sidebar__name">{profile?.name ?? 'Profile'}</Name>
         <p class="sidebar__username">{profile?.username ?? ''}</p>
         <p class="sidebar__headline">{profile?.headline ?? ''}</p>
         {profile !== undefined && profile.bio.length > 0 && (
@@ -52,13 +52,16 @@ function initials(name: string): string {
             ))}
           </ul>
         )}
-        {actionLinks.length > 0 && (
+        {(actionLinks.length > 0 || profile?.cvFile !== undefined) && (
           <div class="sidebar__actions">
             {actionLinks.map((link) => (
-              <a class="button button--primary" href={link.url}>
+              <a class="button button--primary" href={authoredLink(base, link.url)}>
                 {link.label}
               </a>
             ))}
+            {profile?.cvFile !== undefined && (
+              <a class="button button--primary" href={authoredLink(base, '/cv.pdf')}>Download CV</a>
+            )}
           </div>
         )}
         {(profile?.location !== undefined || profile?.email !== undefined) && (

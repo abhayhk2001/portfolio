@@ -2,31 +2,22 @@
 import Icon from './icons/Icon.astro';
 import Skeleton from './Skeleton.astro';
 import { siteUrl } from '../lib/url';
+import { formatExperiencePeriod } from '../lib/content/experience-date';
 import type { PresentationMode } from '../site.config';
 import type { ExperienceView } from '../lib/content/views';
 
 interface Props {
   mode: PresentationMode;
-  entries: ExperienceView[];
-  /** When set, render a preview with a link to the full Experience view. */
-  limit?: number | undefined;
-  heading?: string | undefined;
-  headingId?: string | undefined;
+  latest?: ExperienceView | undefined;
 }
 
-const { mode, entries, limit, heading = 'Experience', headingId = 'experience-heading' } =
-  Astro.props;
+const { mode, latest } = Astro.props;
 const base = import.meta.env.BASE_URL;
-const shown = limit !== undefined ? entries.slice(0, limit) : entries;
-
-function formatDate(date: Date): string {
-  return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
-}
 ---
-<section class="overview-section" aria-labelledby={headingId}>
+<section class="overview-section" aria-labelledby="experience-heading">
   <div class="section-head">
-    <h2 id={headingId}>{heading}</h2>
-    {mode === 'content' && limit !== undefined && (
+    <h2 id="experience-heading">Work experience</h2>
+    {mode === 'content' && (
       <a class="section-head__link" href={siteUrl(base, '/experience/')}>
         See full history
       </a>
@@ -34,44 +25,24 @@ function formatDate(date: Date): string {
   </div>
   {
     mode === 'content' ? (
-      entries.length > 0 ? (
-        <ol class="timeline">
-          {shown.map((entry) => (
-            <li class="timeline__entry">
-              <span class="timeline__icon" aria-hidden="true">
-                <Icon name={entry.kind === 'education' ? 'mortar-board' : 'briefcase'} size={14} />
-              </span>
-              <div class="timeline__body">
-                <h3 class="timeline__title">
-                  {entry.organization} <span aria-hidden="true">·</span> {entry.title}
-                </h3>
-                <p class="timeline__period">
-                  {formatDate(entry.startDate)}
-                  {entry.endDate !== undefined ? ` – ${formatDate(entry.endDate)}` : ' – present'}
-                </p>
-                <ul class="timeline__summary">
-                  {entry.summary.map((point) => (
-                    <li>{point}</li>
-                  ))}
-                </ul>
-                {entry.links.length > 0 && (
-                  <ul class="record__links">
-                    {entry.links.map((link) => (
-                      <li>
-                        <a href={link.url} rel="external">
-                          {link.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </li>
-          ))}
-        </ol>
+      latest ? (
+        <div class="timeline">
+          <div class="timeline__entry">
+            <span class="timeline__icon" aria-hidden="true">
+              <Icon name="briefcase" size={14} />
+            </span>
+            <h3 class="timeline__title">
+              <a href={siteUrl(base, `/experience/${latest.slug}/`)}>{latest.organization}</a>
+            </h3>
+            <p class="experience-period">
+              Latest <span aria-hidden="true">·</span> {formatExperiencePeriod(latest.startDate, latest.endDate)}
+            </p>
+            <p class="timeline__brief">{latest.brief}</p>
+          </div>
+        </div>
       ) : (
         <p class="empty-note">
-          No experience records published yet. Add YAML files to
+          No work experience published yet. Add YAML files to
           <code> src/content/experience/</code> and set
           <code> publication: published</code>.
         </p>

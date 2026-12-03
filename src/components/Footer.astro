@@ -12,8 +12,8 @@ const year = new Date().getFullYear();
 ---
 <footer class="site-footer">
   <div class="site-footer__inner">
-    {mode === 'content' && profile !== undefined ? (
-      <p>© {year} {profile.name} · Built with Astro</p>
+    {mode === 'content' ? (
+      <p>© {year} {profile?.name ?? 'portfolio'} · Built with Astro</p>
     ) : (
       <p>© {year} portfolio · Skeleton preview</p>
     )}

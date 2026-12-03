@@ -1,0 +1,7 @@
+# SYNTHETIC FIXTURE — integration tests only.
+title: "Paper with Archived Project"
+authors: ["Fixture Author"]
+year: 2025
+status: published
+projectSlug: delta-archived
+publication: published

@@ -48,7 +48,7 @@ export type ResearchStatus = (typeof RESEARCH_STATUSES)[number];
 export const EXPERIENCE_KINDS = ['role', 'education'] as const;
 export type ExperienceKind = (typeof EXPERIENCE_KINDS)[number];
 
-/** Absolute http(s) URL or a site-relative path starting with "/". */
+/** Absolute URL, protocol-relative URL, or site-relative path starting with "/". */
 export const urlOrPathSchema = z.union([z.url(), z.string().startsWith('/')]);
 
 /** A curated hyperlink with a semantic kind. */
@@ -113,7 +113,7 @@ export const researchDataSchema = z.object({
   doi: z.string().min(1).max(200).optional(),
   paperUrl: z.url().optional(),
   codeUrl: z.url().optional(),
-  /** Must reference an existing project file; dangling references are build errors. */
+  /** Must reference an existing project file, as checked by content:validate. */
   projectSlug: z.string().min(1).max(100).optional(),
   summary: z.string().min(1).max(280).optional(),
   publication: z.enum(PUBLICATION_STATUSES).default('draft'),
@@ -121,27 +121,27 @@ export const researchDataSchema = z.object({
 
 export type ResearchData = z.infer<typeof researchDataSchema>;
 
-export const experienceDataSchema = z
+const experienceRoleSchema = z
   .object({
-    kind: z.enum(EXPERIENCE_KINDS),
-    organization: z.string().min(1).max(120),
     title: z.string().min(1).max(120),
-    location: z.string().max(120).optional(),
     startDate: z.coerce.date(),
     endDate: z.coerce.date().optional(),
-    summary: z.array(z.string().min(1).max(280)).min(1).max(6),
-    links: z.array(linkSchema).max(4).default([]),
-    publication: z.enum(PUBLICATION_STATUSES).default('draft'),
   })
-  .superRefine((data, ctx) => {
-    if (data.endDate !== undefined && data.endDate.getTime() < data.startDate.getTime()) {
-      ctx.addIssue({
-        code: 'custom',
-        message: 'endDate must not be before startDate',
-        path: ['endDate'],
-      });
-    }
+  .refine(({ startDate, endDate }) => endDate === undefined || endDate >= startDate, {
+    message: 'endDate must not be before startDate',
+    path: ['endDate'],
   });
+
+export const experienceDataSchema = experienceRoleSchema.safeExtend({
+  kind: z.enum(EXPERIENCE_KINDS),
+  organization: z.string().min(1).max(120),
+  location: z.string().max(120).optional(),
+  brief: z.string().min(1).max(280).optional(),
+  roles: z.array(experienceRoleSchema).min(1).optional(),
+  summary: z.array(z.string().min(1).max(280)).min(1).max(6),
+  links: z.array(linkSchema).max(4).default([]),
+  publication: z.enum(PUBLICATION_STATUSES).default('draft'),
+});
 
 export type ExperienceData = z.infer<typeof experienceDataSchema>;
 
@@ -157,10 +157,7 @@ export const profileDataSchema = z.object({
    * next to the authored content, outside public/, and is only emitted in
    * content mode. Omit until a CV is supplied.
    */
-  cvFile: z
-    .string()
-    .regex(/^\.\/[A-Za-z0-9_./-]+\.pdf$/, 'cvFile must be a relative .pdf path')
-    .optional(),
+  cvFile: z.string().min(1).optional(),
   links: z.array(linkSchema).max(8).default([]),
   affiliations: z
     .array(z.object({ label: z.string().min(1).max(80), url: z.url().optional() }))

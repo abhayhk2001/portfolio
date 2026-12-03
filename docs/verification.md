@@ -3,9 +3,9 @@
 This document records results from a run on 2026-11-02, in skeleton mode,
 on macOS with Node 24 and Astro 7.4.0, from a clean clone after `npm ci`.
 
-The shipped state is **skeleton mode** (the default in
-`src/site.config.ts`): no authored content, no GitHub snapshot, no
-deployment credentials, no network access from the build.
+The verified checkout used **skeleton mode** in `src/site.config.ts`.
+The build used no authored content, GitHub snapshot, deployment credentials,
+or network access.
 
 ## Summary
 
@@ -21,12 +21,12 @@ deployment credentials, no network access from the build.
 | CI workflow                                  | configured, gated| `ci.yml` runs on push/PR; `deploy.yml` is `workflow_dispatch` only   |
 | Deployment to a real GitHub Pages repo        | **not run**      | Destination repo intentionally unconfirmed; see `docs/deployment.md` |
 
-## Skeleton mode output (default shipped state)
+## Skeleton mode output
 
 **No raster images, no PDFs, no authored assets** are emitted in
 skeleton mode. The only emitted asset is a single CSS bundle, and each
 HTML page is under 11 KB raw. (There is no
-client JS in the default skeleton build: the projects filter is content
+client JS in the skeleton build: the projects filter is content
 mode only.)
 
 `dist/index.html` markers:

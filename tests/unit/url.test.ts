@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { absoluteLink, absoluteSiteUrl, siteUrl } from '../../src/lib/url';
+import { absoluteLink, absoluteSiteUrl, authoredLink, siteUrl } from '../../src/lib/url';
 
 describe('siteUrl', () => {
   it('joins paths onto a root base', () => {
@@ -17,6 +17,21 @@ describe('siteUrl', () => {
   it('normalizes slashes', () => {
     expect(siteUrl('/', '//projects/')).toBe('/projects/');
     expect(siteUrl('/portfolio/', 'projects/')).toBe('/portfolio/projects/');
+  });
+});
+
+describe('authoredLink', () => {
+  it('prefixes root-relative paths and preserves their query and fragment', () => {
+    expect(authoredLink('', '/projects/?kind=systems#project-one')).toBe('/projects/?kind=systems#project-one');
+    expect(authoredLink('/portfolio/', '/projects/?kind=systems#project-one')).toBe(
+      '/portfolio/projects/?kind=systems#project-one',
+    );
+  });
+
+  it('preserves absolute and protocol-relative URLs', () => {
+    for (const url of ['https://example.com/?a=b#doc', '//example.com/#doc', 'mailto:person@example.com']) {
+      expect(authoredLink('/portfolio/', url)).toBe(url);
+    }
   });
 });
 

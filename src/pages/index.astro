@@ -6,16 +6,12 @@ import PinnedWork from '../components/PinnedWork.astro';
 import ReadmePanel from '../components/ReadmePanel.astro';
 import ResearchList from '../components/ResearchList.astro';
 import Sidebar from '../components/Sidebar.astro';
-import { resolveCvUrl } from '../lib/content/cv-files';
 import { loadContentBundle } from '../lib/content/load';
 import { resolvePresentationMode } from '../site.config';
 
 const mode = resolvePresentationMode();
 const bundle = await loadContentBundle();
-const cvUrl =
-  mode === 'content' && bundle.profile?.cvFile !== undefined
-    ? await resolveCvUrl(bundle.profile.cvFile)
-    : undefined;
+const latest = bundle.experience.find((entry) => entry.kind === 'role');
 const PageHeading = mode === 'skeleton' ? 'h1' : 'h2';
 ---
 <ProfileLayout
@@ -26,11 +22,11 @@ const PageHeading = mode === 'skeleton' ? 'h1' : 'h2';
   profile={bundle.profile}
   projectCount={mode === 'content' ? bundle.projects.length : undefined}
 >
-  <Sidebar slot="sidebar" mode={mode} profile={bundle.profile} cvUrl={cvUrl} />
+  <Sidebar slot="sidebar" mode={mode} profile={bundle.profile} />
   <PageHeading class="page-title">Overview</PageHeading>
   <ReadmePanel mode={mode} profile={bundle.profile} />
   <PinnedWork mode={mode} projects={bundle.featured} metrics={bundle.repoMetrics} />
-  <ResearchList mode={mode} entries={bundle.research} limit={2} />
+  <ResearchList mode={mode} entries={bundle.research} projects={bundle.projects} limit={2} />
   <ContributionCalendar mode={mode} />
-  <ExperienceTimeline mode={mode} entries={bundle.experience} limit={3} />
+  <ExperienceTimeline mode={mode} latest={latest} />
 </ProfileLayout>

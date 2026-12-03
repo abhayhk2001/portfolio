@@ -1,24 +1,35 @@
-/// <reference types="vite/client" />
-/**
- * Resolves authored file references (the profile CV) to hashed build URLs.
- * Files live next to the authored content, outside public/, and are only
- * emitted when this resolver actually loads them — i.e. in content mode
- * when a published profile references them. Skeleton mode never calls
- * this module's loaders, so no authored file can reach the output.
- */
-const profileFiles = import.meta.glob('/src/content/profile/*', {
-  query: '?url',
-  import: 'default',
-});
+import { accessSync, constants, realpathSync, statSync } from 'node:fs';
+import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep, win32 } from 'node:path';
 
-/**
- * Resolve a cvFile reference (e.g. "./cv.pdf", relative to profile.yaml)
- * to its bundled URL. Returns undefined when no file matches.
- */
-export async function resolveCvUrl(cvFile: string): Promise<string | undefined> {
-  if (!cvFile.startsWith('./')) return undefined;
-  const key = `/src/content/profile/${cvFile.slice(2)}`;
-  const loader = profileFiles[key];
-  if (loader === undefined) return undefined;
-  return (await loader()) as string | undefined;
+export const PROFILE_PATH = 'src/content/profile/profile.yaml';
+
+function isWithin(directory: string, file: string): boolean {
+  const path = relative(directory, file);
+  return path !== '' && path !== '..' && !path.startsWith(`..${sep}`) && !isAbsolute(path);
+}
+
+/** Resolve the authored CV without allowing traversal or symlinks out of the profile directory. */
+export function resolveCvFile(reference: string): string {
+  const directory = resolve(dirname(PROFILE_PATH));
+  const file = resolve(directory, reference);
+  const message = `cvFile "${reference}" must reference a regular PDF inside the profile directory`;
+  if (
+    win32.parse(reference).root !== '' ||
+    extname(reference).toLowerCase() !== '.pdf' ||
+    !isWithin(directory, file)
+  ) {
+    throw new Error(message);
+  }
+
+  try {
+    const realDirectory = join(realpathSync(dirname(directory)), basename(directory));
+    const realFile = realpathSync(file);
+    if (isWithin(realDirectory, realFile) && statSync(realFile).isFile()) {
+      accessSync(realFile, constants.R_OK);
+      return realFile;
+    }
+  } catch (cause) {
+    throw new Error(`${message} (file is missing or inaccessible)`, { cause });
+  }
+  throw new Error(message);
 }

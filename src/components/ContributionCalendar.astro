@@ -19,7 +19,9 @@ interface Props {
 
 const { mode } = Astro.props;
 const githubEnabled = resolveGitHubEnabled();
-const snapshot = mode === 'content' && githubEnabled ? loadSnapshot() : undefined;
+const snapshot = mode === 'content' && githubEnabled
+  ? loadSnapshot(siteConfig.github.username)
+  : undefined;
 const contributions = snapshot?.contributions;
 const weeks = contributions !== undefined ? buildCalendarWeeks(contributions.days) : [];
 const monthLabels = buildMonthLabels(weeks);

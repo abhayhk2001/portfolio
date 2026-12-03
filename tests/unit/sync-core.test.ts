@@ -1,6 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildSnapshot } from '../../scripts/lib/sync-core';
+import { runSync } from '../../scripts/sync-github';
 import type { GitHubSnapshot } from '../../src/lib/github/snapshot-schema';
+import { siteConfig } from '../../src/site.config';
 
 const REPOS = {
   fetchedAt: '2026-10-17T00:00:00.000Z',
@@ -92,5 +94,54 @@ describe('buildSnapshot', () => {
         contributions: CONTRIBUTIONS,
       }),
     ).toThrow();
+  });
+});
+
+describe('runSync with a failed contribution refresh', () => {
+  const previous: GitHubSnapshot = {
+    schemaVersion: 1,
+    fetchedAt: '2026-10-17T00:00:00.000Z',
+    username: 'abhayhk2001',
+    repositories: REPOS,
+    contributions: CONTRIBUTIONS,
+  };
+
+  afterEach(() => vi.unstubAllEnvs());
+
+  function refresh(username: string) {
+    const tokenEnv = 'PORTFOLIO_TEST_GITHUB_TOKEN';
+    vi.stubEnv(tokenEnv, 'fixture-token');
+    const writeSnapshot = vi.fn();
+    const fetchFn = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 403 }));
+    const config = {
+      ...siteConfig,
+      github: { ...siteConfig.github, enabled: true, username, tokenEnv, repositories: [] },
+    };
+    const result = runSync(config, {
+      fetchFn,
+      readSnapshot: () => previous,
+      writeSnapshot,
+      now: () => '2026-10-18T00:00:00.000Z',
+    });
+    return { result, writeSnapshot, fetchFn };
+  }
+
+  it('keeps the same account’s previous contribution section', async () => {
+    const { result, writeSnapshot, fetchFn } = refresh(previous.username);
+    await result;
+    expect(fetchFn).toHaveBeenCalledOnce();
+    expect(writeSnapshot).toHaveBeenCalledOnce();
+    expect(writeSnapshot).toHaveBeenCalledWith(expect.objectContaining({
+      username: previous.username,
+      contributions: previous.contributions,
+      repositories: expect.objectContaining({ repositories: [] }),
+    }));
+  });
+
+  it.each(['another-user', 'ABHAYHK2001'])('reports failure without a write for %s', async (username) => {
+    const { result, writeSnapshot, fetchFn } = refresh(username);
+    await expect(result).rejects.toThrow(`no contributions section available for ${username}`);
+    expect(fetchFn).toHaveBeenCalledOnce();
+    expect(writeSnapshot).not.toHaveBeenCalled();
   });
 });

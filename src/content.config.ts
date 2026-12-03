@@ -10,6 +10,7 @@ import {
   researchDataSchema,
 } from './lib/content/schemas';
 import { publishedGlob } from './lib/content/published-loader';
+import { PROFILE_PATH } from './lib/content/cv-files';
 
 /**
  * Skeleton mode sources the collections from empty skeleton directories so
@@ -35,7 +36,7 @@ const experienceBase = skeletonMode
   : './src/content/experience';
 const profileFile = skeletonMode
   ? 'src/content-skeleton/profile/profile.yaml'
-  : 'src/content/profile/profile.yaml';
+  : PROFILE_PATH;
 
 const projects = defineCollection({
   loader: publishedGlob({ base: projectsBase }),

@@ -6,16 +6,15 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { parse as parseYaml } from 'yaml';
+import { PROFILE_PATH } from '../../src/lib/content/cv-files';
 
 export const CONTENT_ROOT = resolve(process.cwd(), 'src', 'content');
 export const PROJECTS_DIR = join(CONTENT_ROOT, 'projects');
 export const RESEARCH_DIR = join(CONTENT_ROOT, 'research');
 export const EXPERIENCE_DIR = join(CONTENT_ROOT, 'experience');
-export const PROFILE_FILE = join(CONTENT_ROOT, 'profile', 'profile.yaml');
+export const PROFILE_FILE = resolve(PROFILE_PATH);
 
 export const ASSET_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.avif', '.svg', '.gif']);
-/** Extensions allowed for document references (the profile `cvFile`). */
-export const DOCUMENT_EXTENSIONS = new Set(['.pdf']);
 
 export interface MarkdownFile {
   slug: string;
@@ -86,17 +85,8 @@ export function resolveAssetPath(filePath: string, reference: string): string {
   return resolve(dirname(filePath), reference);
 }
 
-/**
- * Validate an authored asset reference: exists, allowed extension. Image
- * fields use the default `ASSET_EXTENSIONS`; pass `DOCUMENT_EXTENSIONS` for
- * document fields such as `cvFile`.
- */
-export function checkAssetReference(
-  filePath: string,
-  reference: string,
-  field: string,
-  allowedExtensions: ReadonlySet<string> = ASSET_EXTENSIONS,
-): string[] {
+/** Validate an authored image reference. */
+export function checkAssetReference(filePath: string, reference: string, field: string): string[] {
   const errors: string[] = [];
   if (!reference.startsWith('./')) {
     return [`${filePath}: ${field} must be a relative path starting with "./"`];
@@ -106,7 +96,7 @@ export function checkAssetReference(
     errors.push(`${filePath}: ${field} references "${reference}" which does not exist`);
   } else {
     const extension = reference.slice(reference.lastIndexOf('.')).toLowerCase();
-    if (!allowedExtensions.has(extension)) {
+    if (!ASSET_EXTENSIONS.has(extension)) {
       errors.push(
         `${filePath}: ${field} references "${reference}" with unsupported extension "${extension}"`,
       );
